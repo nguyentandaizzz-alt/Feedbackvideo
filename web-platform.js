@@ -943,8 +943,8 @@
     const gid = addRes.replies[0].addSheet.properties.sheetId;
 
     const maxExtra = Math.max(1, ...uploaded.map(arr => Math.max(0, arr.filter(x => x && x.kind === 'ref').length)));
-    const totalCols = 7 + maxExtra;
-    const headers = ['STT', 'Timecode', 'Khung hình', 'Ảnh chụp khung hình', 'Nội dung Feedback', 'Phân loại', 'Trạng thái'];
+    const totalCols = 6 + maxExtra;
+    const headers = ['STT', 'Timecode', 'Khung hình', 'Ảnh chụp khung hình', 'Nội dung Feedback', 'Trạng thái'];
     for (let k = 0; k < maxExtra; k++) headers.push(maxExtra === 1 ? 'Ảnh đính kèm (REF)' : `Ảnh đính kèm ${k + 1}`);
 
     const rows = [
@@ -961,10 +961,9 @@
       const row = [
         i + 1,
         fb.timecode,
-        fb.frame,
+        fb.isWholeVideo ? '—' : fb.frame,
         frame ? `=IMAGE("${publicImgUrl(frame.fileId)}")` : '',
         fb.note || '',
-        fb.tag || '',
         fb.status === 'Đã sửa' ? 'Đã sửa' : 'Chưa sửa'
       ];
       for (let k = 0; k < maxExtra; k++) {
@@ -978,7 +977,7 @@
     progress(86, 'Đang điền bảng & chèn ảnh...');
     await gApi('PUT', `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(safeRange)}?valueInputOption=USER_ENTERED`, { values: rows });
 
-    const colWidths = [48, 118, 92, 235, 360, 110, 115, ...Array(maxExtra).fill(185)];
+    const colWidths = [48, 118, 92, 235, 390, 115, ...Array(maxExtra).fill(185)];
     const fmtReqs = [
       ...colWidths.map((px, i) => ({
         updateDimensionProperties: {
@@ -1247,16 +1246,26 @@
     overlay.classList.add('open');
   }
 
+  function getPreferredVideoQuality() {
+    try {
+      return localStorage.getItem('qf_video_quality_v1') || 'hd720';
+    } catch (_) {
+      return 'hd720';
+    }
+  }
+
   async function resolveDriveVideoFast(fileId, sourceUrl, allowInteractiveLogin = false) {
     let metaRes;
     try {
-      const metaUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size&supportsAllDrives=true`;
+      const metaUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size,videoMediaMetadata,thumbnailLink&supportsAllDrives=true`;
       if (allowInteractiveLogin) {
         const tok = await getValidAccessToken();
         const json = await gApi('GET', metaUrl);
-        metaRes = { json, authQuery: `access_token=${encodeURIComponent(tok)}` };
+        metaRes = { json, authQuery: `access_token=${encodeURIComponent(tok)}`, hasOAuth: true };
       } else {
-        metaRes = await gDriveRead(metaUrl);
+        const savedOAuth = Boolean(getSavedValidGoogleToken());
+        const r = await gDriveRead(metaUrl);
+        metaRes = { ...r, hasOAuth: savedOAuth && r.authQuery.startsWith('access_token=') };
       }
     } catch (err) {
       if (!allowInteractiveLogin && (err.status === 401 || err.status === 403 || err.status === 404)) {
@@ -1277,22 +1286,56 @@
     const isVid = String(meta.mimeType || '').startsWith('video/') || VIDEO_EXT_RE.test(meta.name || '');
     if (!isVid) return { ok: false, notVideo: true };
 
-    // Stream instantly via HTTP 206 Range requests on googleapis.com (CORS * + untainted canvas!)
-    const directStreamUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&acknowledgeAbuse=true&${metaRes.authQuery}`;
-    const streamId = `wstream_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const fname = meta.name || `gdrive_${fileId}.mp4`;
     const totalBytes = Number(meta.size) || 0;
+    const vmm = meta.videoMediaMetadata || {};
+    const vw = Number(vmm.width) || 1920;
+    const vh = Number(vmm.height) || 1080;
+    const durSec = vmm.durationMillis ? (Number(vmm.durationMillis) / 1000) : 0;
+    const hiThumb = meta.thumbnailLink ? String(meta.thumbnailLink).replace(/=s\d+$/, '=s1280') : '';
+    const canonSource = sourceUrl || `https://drive.google.com/file/d/${fileId}/view`;
+
+    const adaptiveEmbedUrl =
+      `qf-embed://gdrive/${encodeURIComponent(fileId)}?w=${vw}&h=${vh}&dur=${durSec}` +
+      `&title=${encodeURIComponent(fname)}&thumb=${encodeURIComponent(hiThumb)}&raw=${encodeURIComponent(canonSource)}`;
+    const directStreamUrl =
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&acknowledgeAbuse=true&${metaRes.authQuery}`;
+
+    // Unauthenticated Drive API alt=media blocks files > ~90MB with HTTP 403; also huge >150MB 4K masters buffer slowly unless user explicitly chooses 'original'
+    const quality = getPreferredVideoQuality();
+    const canStreamDirectUnauth = metaRes.hasOAuth || (totalBytes > 0 && totalBytes <= 88 * 1024 * 1024);
+    let chosenUrl = directStreamUrl;
+    if (quality === 'low' || quality === 'medium') {
+      chosenUrl = adaptiveEmbedUrl;
+    } else if (!canStreamDirectUnauth) {
+      chosenUrl = adaptiveEmbedUrl;
+    } else if (quality === 'hd720' && totalBytes > 150 * 1024 * 1024) {
+      chosenUrl = adaptiveEmbedUrl;
+    }
+
+    const streamId = `wstream_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     webStreams.set(streamId, { downloadedBytes: totalBytes, totalBytes, percent: 100, done: true, blobUrl: '' });
+    recordWebHistoryLocal(canonSource, `🎬 ${fname}`, true);
 
     const parentDir = await getDefaultParentDirKey();
     return {
       ok: true,
       mode: 'video',
       streamId,
-      streamUrl: directStreamUrl,
-      filename: meta.name || `gdrive_${fileId}.mp4`,
-      stem: getFileStem(meta.name || `gdrive_${fileId}.mp4`),
+      streamUrl: chosenUrl,
+      fallbackEmbedUrl: adaptiveEmbedUrl,
+      altStreamVariants: {
+        low: adaptiveEmbedUrl,
+        medium: adaptiveEmbedUrl,
+        hd720: (canStreamDirectUnauth && totalBytes <= 150 * 1024 * 1024) ? directStreamUrl : adaptiveEmbedUrl,
+        original: canStreamDirectUnauth ? directStreamUrl : adaptiveEmbedUrl
+      },
+      driveFileId: fileId,
+      totalBytes,
+      filename: fname,
+      stem: getFileStem(fname),
       parentDir,
-      sourceUrl: sourceUrl || `https://drive.google.com/file/d/${fileId}/view`
+      sourceUrl: canonSource
     };
   }
 
@@ -1427,8 +1470,10 @@
       throw new Error((j && j.msg) || 'Không trích xuất được luồng video TikTok.');
     }
     const d = j.data;
-    // Prefer standard .play first when .hdplay lacks CORS or is huge, fallback seamlessly: both tikwm CDN URLs have ACAO: *
-    const mp4Url = d.play || d.hdplay;
+    const quality = getPreferredVideoQuality();
+    const fastPlay = d.play || d.hdplay;
+    const hdPlay = d.hdplay || d.play;
+    const mp4Url = quality === 'original' ? hdPlay : fastPlay;
     const author = (d.author && (d.author.unique_id || d.author.nickname)) ? `@${d.author.unique_id || d.author.nickname}` : 'TikTok';
     const cleanTitle = String(d.title || '').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 68);
     const fname = `${author}${cleanTitle ? ' - ' + cleanTitle : ' - ' + (d.id || 'video')}.mp4`;
@@ -1439,6 +1484,12 @@
       mode: 'video',
       streamId: '',
       streamUrl: mp4Url,
+      altStreamVariants: {
+        low: fastPlay,
+        medium: fastPlay,
+        hd720: fastPlay,
+        original: hdPlay
+      },
       filename: fname,
       stem: getFileStem(fname),
       parentDir,
