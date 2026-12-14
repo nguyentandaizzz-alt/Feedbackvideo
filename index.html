@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QuickForm Suite - Video Feedback</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23152a22'/%3E%3Cstop offset='1' stop-color='%23091310'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='url(%23g)' stroke='%2334d399' stroke-width='3'/%3E%3Cg opacity='0.92'%3E%3Ccircle cx='25' cy='25' r='10.5' fill='%2346d898'/%3E%3Ccircle cx='39' cy='25' r='10.5' fill='%2346d898'/%3E%3Ccircle cx='25' cy='39' r='10.5' fill='%2322ab6b'/%3E%3Ccircle cx='39' cy='39' r='10.5' fill='%2322ab6b'/%3E%3C/g%3E%3Cpath d='M28 23.5 41.5 32 28 40.5Z' fill='%23fff' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -711,20 +714,38 @@
 
   /* Timeline Bar */
   .timeline-bar {
-    height: 86px;
-    min-height: 86px;
+    height: 92px;
+    min-height: 92px;
     background: var(--bg-panel);
     border-top: 1px solid var(--border);
-    padding: 6px 14px 8px;
+    padding: 4px 14px 7px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 4px;
+    gap: 3px;
     position: relative;
+  }
+
+  .timeline-viewport {
+    position: relative;
+    width: 100%;
+    height: 44px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+  .timeline-viewport::-webkit-scrollbar {
+    height: 5px;
+  }
+  .timeline-viewport::-webkit-scrollbar-thumb {
+    background: #484848;
+    border-radius: 3px;
   }
 
   .timeline-track-wrap {
     position: relative;
+    width: 100%;
+    min-width: 100%;
     height: 38px;
     display: flex;
     align-items: center;
@@ -732,13 +753,63 @@
     touch-action: none;
   }
 
+  .timeline-zoom-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px 6px;
+    height: 24px;
+  }
+  .tl-zoom-step-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tl-zoom-step-btn:hover {
+    background: var(--bg-surface-hover);
+    color: #fff;
+  }
+  .timeline-zoom-slider {
+    width: 72px;
+    height: 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .tl-zoom-reset-btn {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    padding: 1px 4px;
+    border-radius: 3px;
+    min-width: 32px;
+    text-align: center;
+  }
+  .tl-zoom-reset-btn:hover {
+    background: var(--bg-surface-hover);
+    color: #fff;
+  }
+  .tl-zoom-reset-btn.zoomed {
+    color: #7ab8ff;
+    font-weight: 600;
+  }
+
   /* Hover Thumbnail Preview Tooltip */
   .timeline-preview {
     position: absolute;
-    bottom: 42px;
+    bottom: 84px;
     left: 0;
     transform: translateX(-50%);
-    z-index: 40;
+    z-index: 45;
     background: #121212;
     border: 1.5px solid var(--border-strong);
     border-radius: var(--radius-md);
@@ -1271,6 +1342,166 @@
   body.end-pick-mode #drawCanvas { cursor: copy !important; }
   body.end-pick-mode .stage-status-pill { border-color: var(--yellow); }
 
+  .end-pick-toggle.whole-video-btn.active {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+  .end-pick-toggle.whole-video-btn.active .end-pick-check {
+    background: #ef4444;
+    border-color: #ef4444;
+  }
+  .end-pick-toggle.whole-video-btn.active .end-pick-check::after {
+    border-left-color: #fff;
+    border-bottom-color: #fff;
+  }
+  .fb-card.whole-video {
+    background: rgba(239, 68, 68, 0.11);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+  .fb-card.whole-video:hover {
+    background: rgba(239, 68, 68, 0.16);
+  }
+  .fb-tc.whole-video-pill {
+    background: rgba(239, 68, 68, 0.24);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 0 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  /* Inline Ghost-Text Autocomplete & Suggestion Bar */
+  .note-autocomplete-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .note-ghost-backdrop {
+    position: absolute;
+    inset: 0;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow: hidden;
+    pointer-events: none;
+    color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    z-index: 1;
+  }
+  .note-ghost-backdrop .ghost-typed {
+    color: transparent;
+  }
+  .note-ghost-backdrop .ghost-Rest {
+    color: rgba(168, 185, 208, 0.48);
+  }
+  .note-ghost-backdrop .ghost-tab-hint {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    font-size: 10px;
+    line-height: 1.4;
+    border-radius: 3px;
+    background: rgba(38, 128, 235, 0.18);
+    border: 1px solid rgba(38, 128, 235, 0.4);
+    color: #7ab8ff;
+    vertical-align: baseline;
+  }
+  .note-autocomplete-wrap .note-textarea {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+  }
+  .note-autocomplete-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg-input);
+    border-radius: var(--radius-md);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .note-suggest-bar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: -2px;
+  }
+  .note-suggest-bar.visible {
+    display: flex;
+  }
+  .note-suggest-item {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(38, 128, 235, 0.12);
+    border: 1px solid rgba(38, 128, 235, 0.35);
+    color: #93c5fd;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .note-suggest-item:hover, .note-suggest-item.selected {
+    background: rgba(38, 128, 235, 0.25);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Multi-platform Embed Stage Host (YouTube / Shorts / Facebook Reels / Vimeo) */
+  .embed-stage-host {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .embed-stage-host.active {
+    display: flex;
+  }
+  .embed-stage-host iframe {
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+  }
+  .embed-Passthrough-pill {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    z-index: 14;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    background: rgba(18, 18, 18, 0.85);
+    border: 1px solid var(--border-strong);
+    color: #e5e7eb;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    backdrop-filter: blur(4px);
+  }
+  .embed-Passthrough-pill.visible {
+    display: inline-flex;
+  }
+  .embed-Passthrough-pill.interactive {
+    background: rgba(38, 128, 235, 0.88);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  body.embed-passthrough-on #drawCanvas,
+  body.embed-passthrough-on #safeZoneCanvas,
+  body.embed-passthrough-on #canvasTextLayer {
+    pointer-events: none !important;
+  }
+
   /* History thumbnails */
   .video-thumb {
     width: 64px;
@@ -1768,21 +1999,36 @@
     font-size: 11.5px;
   }
 
-  .copy-sheet-btn {
+  .copy-dual-row {
+    display: flex;
+    gap: 6px;
     width: 100%;
-    height: 36px;
+  }
+  .copy-sheet-btn {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
     border-radius: var(--radius-md);
     background: var(--accent);
     color: #ffffff;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    transition: background 0.12s;
+    gap: 5px;
+    padding: 0 8px;
+    white-space: nowrap;
+    transition: background 0.12s, transform 0.08s;
   }
   .copy-sheet-btn:hover { background: var(--accent-hover); }
+  .copy-sheet-btn.copy-ai-btn {
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+  }
+  .copy-sheet-btn.copy-ai-btn:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  }
   .copy-sheet-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
@@ -2631,9 +2877,11 @@
 
         <div id="videoFrameBox" class="video-frame-box">
           <video id="videoEl" crossorigin="anonymous" playsinline preload="metadata"></video>
+          <div id="embedStageHost" class="embed-stage-host"></div>
           <canvas id="safeZoneCanvas"></canvas>
           <canvas id="drawCanvas" class="playing-cursor"></canvas>
           <div id="canvasTextLayer" class="canvas-text-layer"></div>
+          <button id="embedPassthroughBtn" class="embed-Passthrough-pill" type="button" title="Bật nếu cần bấm trực tiếp vào nút điều khiển gốc của trình phát nhúng (bật tiếng FB Reels / đăng nhập)">🖱️ Bấm khung gốc</button>
           <div id="videoLoadingOverlay" class="video-loading-overlay">
             <div class="spinner-ring"></div>
             <div id="loadingOverlayText" class="loading-label">Đang tải video...</div>
@@ -2646,21 +2894,23 @@
       <video id="previewVideoEl" crossorigin="anonymous" muted playsinline preload="auto" style="display:none;"></video>
 
       <!-- Timeline -->
-      <div class="timeline-bar">
-        <div id="timelineTrackWrap" class="timeline-track-wrap">
-          <div id="timelinePreview" class="timeline-preview">
-            <canvas id="timelinePreviewCanvas" width="160" height="90"></canvas>
-            <div class="timeline-preview-meta">
-              <span id="timelinePreviewTc">00:00</span>
-              <span id="timelinePreviewFrame" class="timeline-preview-frame">#0</span>
-            </div>
+      <div id="timelineBar" class="timeline-bar">
+        <div id="timelinePreview" class="timeline-preview">
+          <canvas id="timelinePreviewCanvas" width="160" height="90"></canvas>
+          <div class="timeline-preview-meta">
+            <span id="timelinePreviewTc">00:00</span>
+            <span id="timelinePreviewFrame" class="timeline-preview-frame">#0</span>
           </div>
-          <div id="timelineTrack" class="timeline-track">
-            <div id="timelineBuffered" class="timeline-buffered"></div>
-            <div id="timelineHoverLine" class="timeline-hover-line"></div>
-            <div id="timelineProgress" class="timeline-progress"></div>
-            <div id="timelineMarkers" class="timeline-markers"></div>
-            <div id="timelinePlayhead" class="timeline-playhead"></div>
+        </div>
+        <div id="timelineViewport" class="timeline-viewport">
+          <div id="timelineTrackWrap" class="timeline-track-wrap">
+            <div id="timelineTrack" class="timeline-track">
+              <div id="timelineBuffered" class="timeline-buffered"></div>
+              <div id="timelineHoverLine" class="timeline-hover-line"></div>
+              <div id="timelineProgress" class="timeline-progress"></div>
+              <div id="timelineMarkers" class="timeline-markers"></div>
+              <div id="timelinePlayhead" class="timeline-playhead"></div>
+            </div>
           </div>
         </div>
         <div class="timeline-controls">
@@ -2691,6 +2941,12 @@
             <span id="cacheBadge" class="cache-badge"></span>
           </div>
           <div class="timeline-right">
+            <div class="timeline-zoom-wrap" title="Phóng to / thu nhỏ thanh Timeline (hoặc giữ Ctrl + lăn chuột trên Timeline)">
+              <button id="tlZoomOutBtn" class="tl-zoom-step-btn" type="button" title="Thu nhỏ Timeline">−</button>
+              <input id="timelineZoomSlider" class="timeline-zoom-slider" type="range" min="1" max="16" step="0.25" value="1">
+              <button id="tlZoomInBtn" class="tl-zoom-step-btn" type="button" title="Phóng to Timeline">+</button>
+              <button id="tlZoomResetBtn" class="tl-zoom-reset-btn" type="button" title="Bấm để đặt lại Timeline về 1.0x">1.0x</button>
+            </div>
             <span id="stepHintText">← → 10 khung · ↑ ↓ 10 giây</span>
             <div class="volume-wrap">
               <button id="muteBtn" class="volume-btn" type="button" title="Tắt / bật tiếng">
@@ -2751,11 +3007,11 @@
                 <button id="setEndBtn" class="tc-field-btn" type="button">End (O)</button>
                 <input id="endTcInput" class="tc-input" type="text" placeholder="--:--" aria-label="Timecode kết thúc">
               </div>
-              <button id="endPickToggle" class="end-pick-toggle" type="button" title="Bật để giữ nguyên feedback đang soạn, kéo timeline / phát tới điểm kết thúc rồi click lên video để lưu điểm End">
+              <button id="endPickToggle" class="end-pick-toggle whole-video-btn" type="button" title="Ghi chú áp dụng cho Toàn Video — khi xuất Excel, Word, Google Sheet & Docs sẽ được tô nền đỏ nhạt nổi bật">
                 <span class="end-pick-check"></span>
-                <span>Chọn End</span>
+                <span>Toàn Video</span>
               </button>
-              <button id="clearRangeBtn" class="tc-clear-btn" type="button" title="Xóa Start/End về 1 điểm" style="display:none;">×</button>
+              <button id="clearRangeBtn" class="tc-clear-btn" type="button" title="Xóa Start/End hoặc bỏ chế độ Toàn Video" style="display:none;">×</button>
             </div>
 
             <div class="composer-badges-row">
@@ -2763,7 +3019,11 @@
               <span id="composerStrokesBadge" class="composer-strokes-badge">0 nét vẽ</span>
             </div>
 
-            <textarea id="noteInput" class="note-textarea" placeholder="Gõ feedback... (Enter để lưu, Alt+Enter xuống dòng, Ctrl+V dán ảnh)"></textarea>
+            <div class="note-autocomplete-wrap">
+              <div id="noteGhostBackdrop" class="note-ghost-backdrop" aria-hidden="true"></div>
+              <textarea id="noteInput" class="note-textarea" placeholder="Gõ feedback... (Tab nhận gợi ý câu trước · Enter lưu · Alt+Enter xuống dòng)"></textarea>
+            </div>
+            <div id="noteSuggestBar" class="note-suggest-bar"></div>
 
             <!-- Pasted / Attached Images Strip -->
             <div id="attachStrip" class="attach-strip"></div>
@@ -2828,10 +3088,16 @@
           <button id="manualDownloadXlsxBtn" class="secondary-btn" type="button">Tải Excel</button>
           <button id="manualDownloadDocxBtn" class="secondary-btn" type="button">Tải Word</button>
         </div>
-        <button id="copySheetBtn" class="copy-sheet-btn" type="button" disabled title="Copy bảng chữ để dán vào Google Sheet (Ctrl+Shift+C)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span>Copy cho Google Sheet</span>
-        </button>
+        <div class="copy-dual-row">
+          <button id="copySheetBtn" class="copy-sheet-btn" type="button" disabled title="Copy bảng chuẩn cột để dán vào Excel hoặc Google Sheet (Ctrl+Shift+C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy Text Excel</span>
+          </button>
+          <button id="copyAiBtn" class="copy-sheet-btn copy-ai-btn" type="button" disabled title="Copy toàn bộ Feedback chuyển sang Markdown chi tiết + mô tả vị trí khoanh vẽ hình cho AI (ChatGPT, Claude, Gemini)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2L12 2z"/><path d="M19 16l1 2.5L22.5 19.5 20 20.5 19 23l-1-2.5L15.5 19.5 18 18.5 19 16z"/></svg>
+            <span>Copy Text cho AI</span>
+          </button>
+        </div>
         <div class="google-send-row">
           <div class="google-send-group">
             <button id="sendSheetBtn" class="google-send-btn sheet" type="button" disabled title="Gửi lên Google Sheet / Excel trên Drive của video này">
@@ -3170,8 +3436,32 @@
    * ========================================================================= */
   const STORAGE_KEY_SETTINGS = 'vidnote_settings_v3';
   const STORAGE_KEY_COLOR = 'vidnote_last_color_v1';
+  const STORAGE_KEY_PHRASE_MEMORY = 'qf_feedback_phrase_memory_v1';
 
-  const TAGS = ['Sub', 'Âm thanh', 'B-roll', 'Màu', 'Hiệu ứng', 'Thoại', 'Khác'];
+  const TAGS = [
+    'Sai chính tả',
+    'Lỗi font sub',
+    'Cân lại màu',
+    'Nhạc bị to',
+    'Voice bị nhỏ',
+    'Cắt gắt / lệch nhịp',
+    'Vướng vùng an toàn',
+    'Thay cảnh B-roll',
+    'Chỉnh hiệu ứng'
+  ];
+
+  const DEFAULT_PHRASE_SUGGESTIONS = [
+    'Sai chính tả phần phụ đề, kiểm tra và sửa lại giúp mình',
+    'Sửa sub bị lỗi font / nhảy dòng',
+    'Cân lại màu cảnh này cho đồng nhất với các cảnh trước',
+    'Nhạc nền bị to át tiếng nói, giảm nhạc xuống giúp mình',
+    'Voice bị nhỏ, tăng âm lượng thoại lên cho rõ hơn',
+    'Chỗ này cắt hơi gắt / lệch nhịp, nối mượt lại giúp mình',
+    'Chữ / sub bị vướng vùng an toàn TikTok - Reels, đẩy cao lên',
+    'Thay cảnh B-roll khác sát nội dung lời thoại hơn',
+    'Chỉnh lại hiệu ứng chuyển cảnh nhẹ nhàng tự nhiên hơn',
+    'Kiểm tra lại tổng thể âm lượng nhạc và voice toàn video'
+  ];
   const PALETTE = [
     '#ef4444', '#f97316', '#facc15', '#22c55e',
     '#06b6d4', '#3b82f6', '#ec4899', '#ffffff'
@@ -3218,7 +3508,7 @@
     toolArrow: 'Công cụ Mũi tên',
     toolRect: 'Công cụ Khung chữ nhật',
     toolText: 'Công cụ Chữ trên hình',
-    undo: 'Hoàn tác nét vẽ',
+    undo: 'Hoàn tác mọi thao tác trước đó (Ctrl+Z)',
     copyFrameImage: 'Copy ảnh khung hình (để Ctrl+V dán sang Sheet/Docs)',
     saveAndPlay: 'Lưu ghi chú & chạy tiếp (trong ô ghi chú)',
     exitNote: 'Thoát ô ghi chú',
@@ -3226,7 +3516,7 @@
     togglePanel: 'Ẩn / hiện panel phải',
     nextVideo: 'Video kế tiếp',
     prevVideo: 'Video trước',
-    copySheet: 'Copy cho Google Sheet',
+    copySheet: 'Copy Text Excel',
     reloadVideo: 'Tải lại video (giữ đúng mốc thời gian)'
   };
 
@@ -3308,12 +3598,21 @@
     draftTag: '',
     draftIn: null,
     draftOut: null,
+    draftWholeVideo: false,
     editingId: null,
     editingSnapshot: null,
     isDrawing: false,
     drawStart: null,
     drawCurrent: null,
     activeTextInput: null,
+
+    // Global Undo / Redo History & Timeline Zoom
+    undoStack: [],
+    redoStack: [],
+    timelineZoom: 1,
+    autocompleteMatches: [],
+    autocompleteIdx: 0,
+    autocompletePrefixLen: 0,
 
     // Zoom & Pan state (Ctrl + Wheel)
     zoom: 1,
@@ -3323,7 +3622,6 @@
     panStart: null,
 
     // Loading / Stall Auto-reload & Background Cache state
-    endPickMode: false,
     thumbPendingFor: null,
     pendingRestoreTime: null,
     pendingAutoplay: false,
@@ -3443,12 +3741,20 @@
     emptyState: $('emptyState'),
     videoFrameBox: $('videoFrameBox'),
     videoEl: $('videoEl'),
+    embedStageHost: $('embedStageHost'),
+    embedPassthroughBtn: $('embedPassthroughBtn'),
     previewVideoEl: $('previewVideoEl'),
     safeZoneCanvas: $('safeZoneCanvas'),
     drawCanvas: $('drawCanvas'),
     canvasTextLayer: $('canvasTextLayer'),
 
+    timelineBar: $('timelineBar'),
+    timelineViewport: $('timelineViewport'),
     timelineTrackWrap: $('timelineTrackWrap'),
+    tlZoomOutBtn: $('tlZoomOutBtn'),
+    timelineZoomSlider: $('timelineZoomSlider'),
+    tlZoomInBtn: $('tlZoomInBtn'),
+    tlZoomResetBtn: $('tlZoomResetBtn'),
     timelinePreview: $('timelinePreview'),
     timelinePreviewCanvas: $('timelinePreviewCanvas'),
     timelinePreviewTc: $('timelinePreviewTc'),
@@ -3498,6 +3804,8 @@
     endPickToggle: $('endPickToggle'),
     composerModeBadge: $('composerModeBadge'),
     composerStrokesBadge: $('composerStrokesBadge'),
+    noteGhostBackdrop: $('noteGhostBackdrop'),
+    noteSuggestBar: $('noteSuggestBar'),
     noteInput: $('noteInput'),
     attachStrip: $('attachStrip'),
     tagPills: $('tagPills'),
@@ -3514,6 +3822,7 @@
     bindSaveDirBtn: $('bindSaveDirBtn'),
     manualDownloadXlsxBtn: $('manualDownloadXlsxBtn'),
     copySheetBtn: $('copySheetBtn'),
+    copyAiBtn: $('copyAiBtn'),
 
     imageLightbox: $('imageLightbox'),
     lightboxImg: $('lightboxImg'),
@@ -3631,6 +3940,12 @@
       return `${formatTimecode(a)} – ${formatTimecode(b)}`;
     }
     return formatTimecode(start);
+  }
+
+  function formatFeedbackTimecode(fb) {
+    if (!fb) return '00:00';
+    if (fb.isWholeVideo) return 'Toàn Video';
+    return formatRangeTimecode(fb.timeStart, fb.timeEnd);
   }
 
   function formatDateVN(date = new Date()) {
@@ -3963,15 +4278,16 @@
 
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <fonts count="6">
+  <fonts count="7">
     <font><sz val="11"/><color rgb="FF1F2937"/><name val="Calibri"/></font>
     <font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FF111827"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font>
     <font><b/><sz val="11"/><color rgb="FF166534"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF991B1B"/><name val="Calibri"/></font>
   </fonts>
-  <fills count="7">
+  <fills count="8">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/><bgColor indexed="64"/></patternFill></fill>
@@ -3979,6 +4295,7 @@
     <fill><patternFill patternType="solid"><fgColor rgb="FF1F2937"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
     <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/><bgColor indexed="64"/></patternFill></fill>
   </fills>
   <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -3993,7 +4310,7 @@
   <cellStyleXfs count="1">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
   </cellStyleXfs>
-  <cellXfs count="9">
+  <cellXfs count="12">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
     <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
     <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
@@ -4003,6 +4320,9 @@
     <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
     <xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
     <xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
   </cellXfs>
   <cellStyles count="1">
     <cellStyle name="Normal" xfId="0" builtinId="0"/>
@@ -4018,18 +4338,22 @@
 
     feedbacks.forEach((fb, i) => {
       const r = 6 + i;
-      const tc = formatRangeTimecode(fb.timeStart, fb.timeEnd);
+      const isWhole = Boolean(fb.isWholeVideo);
+      const tc = formatFeedbackTimecode(fb);
       const status = fb.status === 'Đã sửa' ? 'Đã sửa' : 'Chưa sửa';
-      const statusStyle = status === 'Đã sửa' ? 8 : 7;
+      const statusStyle = status === 'Đã sửa' ? 8 : (isWhole ? 10 : 7);
+      const centerStyle = isWhole ? 9 : 5;
+      const tcStyle = isWhole ? 10 : 5;
+      const noteStyle = isWhole ? 11 : 6;
       const ht = rowHeightsPt[i];
       rowsXml.push(
         `<row r="${r}" ht="${ht}" customHeight="1">` +
-        cellNum(`A${r}`, i + 1, 5) +
-        cellInlineStr(`B${r}`, tc, 5) +
-        cellNum(`C${r}`, fb.frame || 0, 5) +
-        cellInlineStr(`D${r}`, '', 5) +
-        cellInlineStr(`E${r}`, fb.note || '', 6) +
-        cellInlineStr(`F${r}`, fb.tag || '', 5) +
+        cellNum(`A${r}`, i + 1, centerStyle) +
+        cellInlineStr(`B${r}`, tc, tcStyle) +
+        cellNum(`C${r}`, isWhole ? 0 : (fb.frame || 0), centerStyle) +
+        cellInlineStr(`D${r}`, '', centerStyle) +
+        cellInlineStr(`E${r}`, fb.note || '', noteStyle) +
+        cellInlineStr(`F${r}`, fb.tag || '', centerStyle) +
         cellInlineStr(`G${r}`, status, statusStyle) +
         `</row>`
       );
@@ -4161,14 +4485,15 @@ ${anchorsXml}
    * 5b. SHARED 4-COLUMN DOC LAYOUT (Word .docx + Google Docs): STT | Feedback | Ảnh/REF | Ghi chú
    * ========================================================================= */
   function buildDocRowText(fb) {
-    const tc = formatRangeTimecode(fb.timeStart, fb.timeEnd);
+    const tc = formatFeedbackTimecode(fb);
     const status = fb.status === 'Đã sửa' ? 'Đã sửa' : 'Chưa sửa';
     const noteLines = [];
     if (fb.tag) noteLines.push(`Tag: ${fb.tag}`);
     noteLines.push(`Trạng thái: ${status}`);
-    noteLines.push(`Khung hình: ${fb.frame || 0}`);
+    if (!fb.isWholeVideo) noteLines.push(`Khung hình: ${fb.frame || 0}`);
     return {
       timecode: tc,
+      isWholeVideo: Boolean(fb.isWholeVideo),
       feedback: String(fb.note || '').trim() || '(Chỉ có ảnh)',
       notes: noteLines.join('\n')
     };
@@ -4229,16 +4554,18 @@ ${anchorsXml}
 
     const bodyRows = feedbacks.map((fb, i) => {
       const t = buildDocRowText(fb);
+      const rowShade = t.isWholeVideo ? 'FEE2E2' : '';
+      const tcColor = t.isWholeVideo ? 'B91C1C' : '2563EB';
       const imgs = collectFeedbackImages(fb, imageMap, attachmentMap);
       const imgParas = imgs.length
         ? imgs.map(img => para(imageRun(img), { align: 'center', after: 60 })).join('')
         : para(run('—', { color: '9CA3AF' }), { align: 'center' });
       return `<w:tr><w:trPr><w:cantSplit/></w:trPr>` +
-        cell(COLS[0], para(run(String(i + 1), { bold: true }), { align: 'center', after: 0 })) +
-        cell(COLS[1], para(run(t.timecode, { bold: true, color: '2563EB' }), { align: 'center', after: 0 })) +
-        cell(COLS[2], para(run(t.feedback))) +
-        cell(COLS[3], imgParas) +
-        cell(COLS[4], para(run(t.notes, { color: '374151', size: 18 }))) +
+        cell(COLS[0], para(run(String(i + 1), { bold: true }), { align: 'center', after: 0 }), rowShade) +
+        cell(COLS[1], para(run(t.timecode, { bold: true, color: tcColor }), { align: 'center', after: 0 }), rowShade) +
+        cell(COLS[2], para(run(t.feedback)), rowShade) +
+        cell(COLS[3], imgParas, rowShade) +
+        cell(COLS[4], para(run(t.notes, { color: '374151', size: 18 })), rowShade) +
         `</w:tr>`;
     }).join('');
 
@@ -4979,17 +5306,655 @@ ${anchorsXml}
     return encodeCanvasWithQuality(c);
   }
 
+  /* =========================================================================
+   * 10b. MULTI-PLATFORM IN-STAGE EMBED DRIVER (YouTube / Shorts / FB Reels / Vimeo)
+   * ========================================================================= */
+  const embedMediaDriver = (() => {
+    const v = dom.videoEl;
+    const mediaProto = HTMLMediaElement.prototype;
+    const videoProto = HTMLVideoElement.prototype;
+    const desc = (proto, prop) => Object.getOwnPropertyDescriptor(proto, prop);
+
+    const nativeSrc = desc(mediaProto, 'src');
+    const nativeCur = desc(mediaProto, 'currentTime');
+    const nativeDur = desc(mediaProto, 'duration');
+    const nativePaused = desc(mediaProto, 'paused');
+    const nativeEnded = desc(mediaProto, 'ended');
+    const nativeRate = desc(mediaProto, 'playbackRate');
+    const nativeVol = desc(mediaProto, 'volume');
+    const nativeMuted = desc(mediaProto, 'muted');
+    const nativeReady = desc(mediaProto, 'readyState');
+    const nativeVW = desc(videoProto, 'videoWidth');
+    const nativeVH = desc(videoProto, 'videoHeight');
+    const nativePlay = mediaProto.play;
+    const nativePause = mediaProto.pause;
+    const nativeLoad = mediaProto.load;
+
+    const st = {
+      active: false,
+      platform: '',
+      embedUrl: '',
+      rawPageUrl: '',
+      title: '',
+      videoId: '',
+      vw: 1920,
+      vh: 1080,
+      cur: 0,
+      dur: 0,
+      paused: true,
+      ended: false,
+      rate: 1,
+      vol: 1,
+      muted: false,
+      readyState: 0,
+      controller: null,
+      pollTimer: null,
+      thumbImg: null,
+      passthrough: false
+    };
+
+    const fire = (name) => {
+      try { v.dispatchEvent(new Event(name)); } catch (_) {}
+    };
+
+    function setPassthrough(on) {
+      st.passthrough = Boolean(on);
+      document.body.classList.toggle('embed-passthrough-on', st.passthrough);
+      if (dom.embedPassthroughBtn) {
+        dom.embedPassthroughBtn.classList.toggle('interactive', st.passthrough);
+        dom.embedPassthroughBtn.textContent = st.passthrough ? '✏️ Quay lại chế độ Vẽ / Dừng' : '🖱️ Bấm khung gốc';
+      }
+    }
+
+    if (dom.embedPassthroughBtn) {
+      dom.embedPassthroughBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPassthrough(!st.passthrough);
+      });
+    }
+
+    function stopPoll() {
+      if (st.pollTimer) { clearInterval(st.pollTimer); st.pollTimer = null; }
+    }
+
+    function teardown() {
+      stopPoll();
+      if (st.controller && typeof st.controller.destroy === 'function') {
+        try { st.controller.destroy(); } catch (_) {}
+      }
+      st.controller = null;
+      st.active = false;
+      st.platform = '';
+      st.embedUrl = '';
+      st.thumbImg = null;
+      st.readyState = 0;
+      setPassthrough(false);
+      if (dom.embedStageHost) {
+        dom.embedStageHost.innerHTML = '';
+        dom.embedStageHost.classList.remove('active');
+      }
+      if (dom.embedPassthroughBtn) {
+        dom.embedPassthroughBtn.classList.remove('visible');
+      }
+      v.style.opacity = '';
+    }
+
+    let ytApiPromise = null;
+    function ensureYouTubeApi() {
+      if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+      if (ytApiPromise) return ytApiPromise;
+      ytApiPromise = new Promise((resolve, reject) => {
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof prev === 'function') prev();
+          resolve(window.YT);
+        };
+        const s = document.createElement('script');
+        s.src = 'https://www.youtube.com/iframe_api';
+        s.async = true;
+        s.onerror = () => reject(new Error('Không tải được YouTube Player API.'));
+        document.head.appendChild(s);
+      });
+      return ytApiPromise;
+    }
+
+    let fbSdkPromise = null;
+    const fbReadyCallbacks = new Map();
+    function ensureFacebookSdk() {
+      if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
+      if (fbSdkPromise) return fbSdkPromise;
+      fbSdkPromise = new Promise((resolve, reject) => {
+        window.fbAsyncInit = function() {
+          window.FB.init({ xfbml: false, version: 'v19.0' });
+          window.FB.Event.subscribe('xfbml.ready', (msg) => {
+            if (msg && msg.type === 'video' && msg.id && fbReadyCallbacks.has(msg.id)) {
+              const cb = fbReadyCallbacks.get(msg.id);
+              fbReadyCallbacks.delete(msg.id);
+              cb(msg.instance);
+            }
+          });
+          resolve(window.FB);
+        };
+        const s = document.createElement('script');
+        s.src = 'https://connect.facebook.net/vi_VN/sdk.js';
+        s.async = true;
+        s.onerror = () => reject(new Error('Trình chặn quảng cáo hoặc mạng đã chặn Facebook Video SDK.'));
+        document.head.appendChild(s);
+      });
+      return fbSdkPromise;
+    }
+
+    let vimeoApiPromise = null;
+    function ensureVimeoApi() {
+      if (window.Vimeo && window.Vimeo.Player) return Promise.resolve(window.Vimeo);
+      if (vimeoApiPromise) return vimeoApiPromise;
+      vimeoApiPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://player.vimeo.com/api/player.js';
+        s.async = true;
+        s.onload = () => resolve(window.Vimeo);
+        s.onerror = () => reject(new Error('Không tải được Vimeo Player API.'));
+        document.head.appendChild(s);
+      });
+      return vimeoApiPromise;
+    }
+
+    async function mountEmbed(urlStr) {
+      teardown();
+      try { nativePause.call(v); nativeSrc.set.call(v, ''); } catch (_) {}
+
+      const parsed = new URL(urlStr.replace(/^qf-embed:\/\//i, 'https://qfembed.local/'));
+      const segs = parsed.pathname.split('/').filter(Boolean);
+      const platform = (segs[0] || '').toLowerCase();
+      const idSeg = segs[1] || '';
+      const isPortrait = parsed.searchParams.get('portrait') === '1';
+
+      st.active = true;
+      st.platform = platform;
+      st.embedUrl = urlStr;
+      st.title = parsed.searchParams.get('title') || 'Video Online';
+      st.rawPageUrl = parsed.searchParams.get('raw') || parsed.searchParams.get('href') || '';
+      st.videoId = idSeg;
+      st.vw = isPortrait ? 1080 : 1920;
+      st.vh = isPortrait ? 1920 : 1080;
+      st.cur = 0;
+      st.dur = 60;
+      st.paused = true;
+      st.ended = false;
+      st.readyState = 1;
+
+      v.style.opacity = '0';
+      dom.embedStageHost.innerHTML = '';
+      dom.embedStageHost.classList.add('active');
+      if (dom.embedPassthroughBtn) dom.embedPassthroughBtn.classList.add('visible');
+
+      if (platform === 'youtube') {
+        // Preload CORS-clean YouTube thumbnail for frame annotation cards
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = `https://i.ytimg.com/vi/${encodeURIComponent(idSeg)}/hqdefault.jpg`;
+        img.onload = () => { if (st.active && st.videoId === idSeg) st.thumbImg = img; };
+
+        const mountDiv = document.createElement('div');
+        mountDiv.style.width = '100%';
+        mountDiv.style.height = '100%';
+        dom.embedStageHost.appendChild(mountDiv);
+
+        const YT = await ensureYouTubeApi();
+        if (!st.active || st.embedUrl !== urlStr) return;
+
+        const yt = new YT.Player(mountDiv, {
+          videoId: idSeg,
+          width: '100%',
+          height: '100%',
+          playerVars: {
+            autoplay: state.pendingAutoplay ? 1 : 0,
+            controls: 1,
+            rel: 0,
+            playsinline: 1,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            disablekb: 1
+          },
+          events: {
+            onReady: () => {
+              if (!st.active || st.embedUrl !== urlStr) return;
+              st.dur = Number(yt.getDuration()) || 60;
+              st.readyState = 4;
+              yt.setVolume(Math.round(st.vol * 100));
+              if (st.muted) yt.mute();
+              fire('loadedmetadata');
+              fire('durationchange');
+              fire('loadeddata');
+              fire('canplay');
+              st.pollTimer = setInterval(() => {
+                if (!st.active || !yt.getCurrentTime) return;
+                const d = Number(yt.getDuration());
+                if (d > 0 && Math.abs(d - st.dur) > 0.5) { st.dur = d; fire('durationchange'); }
+                const c = Number(yt.getCurrentTime()) || 0;
+                if (Math.abs(c - st.cur) > 0.03) {
+                  st.cur = c;
+                  fire('timeupdate');
+                }
+              }, 100);
+            },
+            onStateChange: (ev) => {
+              if (!st.active) return;
+              if (ev.data === YT.PlayerState.PLAYING) {
+                st.paused = false;
+                st.ended = false;
+                const d = Number(yt.getDuration());
+                if (d > 0) st.dur = d;
+                fire('play');
+                fire('playing');
+              } else if (ev.data === YT.PlayerState.PAUSED) {
+                st.paused = true;
+                st.cur = Number(yt.getCurrentTime()) || st.cur;
+                fire('timeupdate');
+                fire('pause');
+              } else if (ev.data === YT.PlayerState.ENDED) {
+                st.paused = true;
+                st.ended = true;
+                fire('pause');
+                fire('ended');
+              }
+            }
+          }
+        });
+        st.controller = {
+          play: () => yt.playVideo && yt.playVideo(),
+          pause: () => yt.pauseVideo && yt.pauseVideo(),
+          seek: (sec) => { if (yt.seekTo) yt.seekTo(sec, true); fire('seeked'); },
+          setRate: (r) => yt.setPlaybackRate && yt.setPlaybackRate(r),
+          setVol: (val) => yt.setVolume && yt.setVolume(Math.round(val * 100)),
+          setMuted: (m) => m ? (yt.mute && yt.mute()) : (yt.unMute && yt.unMute()),
+          destroy: () => yt.destroy && yt.destroy()
+        };
+        return;
+      }
+
+      if (platform === 'facebook') {
+        const href = parsed.searchParams.get('href') || st.rawPageUrl;
+        const domId = 'qfFbPlayer_' + Date.now();
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;background:#000;';
+        wrap.innerHTML = `<div class="fb-video" id="${domId}" data-href="${xmlEscape(href)}" data-allowfullscreen="false" data-autoplay="true" data-show-text="false"></div>`;
+        dom.embedStageHost.appendChild(wrap);
+
+        let fbReady = false;
+        const fallbackTimer = setTimeout(() => {
+          if (!fbReady && st.active && st.embedUrl === urlStr) {
+            hideVideoSpinner();
+            const warn = document.createElement('div');
+            warn.style.cssText = 'position:absolute;top:12px;left:12px;right:12px;z-index:5;background:rgba(20,20,20,0.92);border:1px solid #454545;border-radius:8px;padding:10px 12px;font-size:12px;color:#e5e7eb;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+            warn.innerHTML = `<span>Nếu Facebook Reels này giới hạn nhúng hoặc cần bật tiếng trực tiếp, bấm <strong>🖱️ Bấm khung gốc</strong> ở góc dưới hoặc mở cửa sổ gọn:</span><button type="button" class="secondary-btn" style="height:26px;padding:0 10px;white-space:nowrap;">↗ Mở cửa sổ</button>`;
+            warn.querySelector('button').onclick = () => desktop && desktop.online && desktop.online.openBrowser(href);
+            wrap.appendChild(warn);
+          }
+        }, 7500);
+
+        fbReadyCallbacks.set(domId, (fbInst) => {
+          fbReady = true;
+          clearTimeout(fallbackTimer);
+          if (!st.active || st.embedUrl !== urlStr) return;
+          const initDur = Number(fbInst.getDuration && fbInst.getDuration()) || 0;
+          if (initDur > 0) st.dur = initDur;
+          st.readyState = 4;
+          fire('loadedmetadata');
+          fire('durationchange');
+          fire('loadeddata');
+          fire('canplay');
+
+          try {
+            fbInst.subscribe('startedPlaying', () => {
+              st.paused = false;
+              st.ended = false;
+              const d = Number(fbInst.getDuration()) || 0;
+              if (d > 0) { st.dur = d; fire('durationchange'); }
+              fire('play');
+              fire('playing');
+            });
+            fbInst.subscribe('paused', () => {
+              st.paused = true;
+              st.cur = Number(fbInst.getCurrentPosition()) || st.cur;
+              fire('timeupdate');
+              fire('pause');
+            });
+            fbInst.subscribe('finishedPlaying', () => {
+              st.paused = true;
+              st.ended = true;
+              fire('pause');
+              fire('ended');
+            });
+          } catch (_) {}
+
+          st.pollTimer = setInterval(() => {
+            if (!st.active) return;
+            try {
+              const d = Number(fbInst.getDuration()) || 0;
+              if (d > 0 && Math.abs(d - st.dur) > 0.4) { st.dur = d; fire('durationchange'); }
+              const c = Number(fbInst.getCurrentPosition()) || 0;
+              if (c >= st.dur && c > 0) { st.dur = c + 5; fire('durationchange'); }
+              if (Math.abs(c - st.cur) > 0.04) {
+                st.cur = c;
+                fire('timeupdate');
+              }
+            } catch (_) {}
+          }, 120);
+
+          st.controller = {
+            play: () => { try { fbInst.play(); st.paused = false; fire('play'); } catch (_) {} },
+            pause: () => { try { fbInst.pause(); st.paused = true; fire('pause'); } catch (_) {} },
+            seek: (sec) => { try { fbInst.seek(sec); st.cur = sec; fire('timeupdate'); fire('seeked'); } catch (_) {} },
+            setRate: () => {},
+            setVol: (val) => { try { fbInst.setVolume(val); } catch (_) {} },
+            setMuted: (m) => { try { m ? fbInst.mute() : fbInst.unmute(); } catch (_) {} },
+            destroy: () => clearTimeout(fallbackTimer)
+          };
+        });
+
+        try {
+          const FB = await ensureFacebookSdk();
+          if (st.active && st.embedUrl === urlStr) {
+            FB.XFBML.parse(wrap);
+          }
+        } catch (err) {
+          clearTimeout(fallbackTimer);
+          hideVideoSpinner();
+          showToast(err.message || 'Không tải được trình phát Facebook.', 'error', 3600);
+        }
+        return;
+      }
+
+      if (platform === 'vimeo') {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://player.vimeo.com/video/${encodeURIComponent(idSeg)}?autoplay=1&playsinline=1`;
+        iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+        dom.embedStageHost.appendChild(iframe);
+        const Vimeo = await ensureVimeoApi();
+        if (!st.active || st.embedUrl !== urlStr) return;
+        const vp = new Vimeo.Player(iframe);
+        vp.getDuration().then(d => {
+          if (d > 0) st.dur = d;
+          st.readyState = 4;
+          fire('loadedmetadata');
+          fire('durationchange');
+          fire('loadeddata');
+          fire('canplay');
+        }).catch(() => {
+          st.readyState = 4;
+          fire('loadedmetadata');
+          fire('canplay');
+        });
+        vp.on('play', () => { st.paused = false; fire('play'); fire('playing'); });
+        vp.on('pause', () => { st.paused = true; fire('pause'); });
+        vp.on('ended', () => { st.paused = true; st.ended = true; fire('pause'); fire('ended'); });
+        vp.on('timeupdate', (data) => {
+          if (data && typeof data.seconds === 'number') { st.cur = data.seconds; fire('timeupdate'); }
+          if (data && typeof data.duration === 'number' && data.duration > 0) st.dur = data.duration;
+        });
+        st.controller = {
+          play: () => vp.play().catch(() => {}),
+          pause: () => vp.pause().catch(() => {}),
+          seek: (sec) => vp.setCurrentTime(sec).then(() => { st.cur = sec; fire('seeked'); }).catch(() => {}),
+          setRate: (r) => vp.setPlaybackRate && vp.setPlaybackRate(r).catch(() => {}),
+          setVol: (val) => vp.setVolume && vp.setVolume(val).catch(() => {}),
+          setMuted: (m) => vp.setMuted && vp.setMuted(m).catch(() => {}),
+          destroy: () => vp.destroy && vp.destroy().catch(() => {})
+        };
+      }
+    }
+
+    Object.defineProperties(v, {
+      src: {
+        get() { return st.active ? st.embedUrl : nativeSrc.get.call(v); },
+        set(val) {
+          const s = String(val || '');
+          if (s.startsWith('qf-embed://')) {
+            mountEmbed(s);
+          } else {
+            if (st.active) teardown();
+            nativeSrc.set.call(v, s);
+          }
+        }
+      },
+      currentTime: {
+        get() { return st.active ? st.cur : nativeCur.get.call(v); },
+        set(val) {
+          if (st.active) {
+            const clamped = Math.max(0, Math.min(st.dur || Infinity, Number(val) || 0));
+            st.cur = clamped;
+            if (st.controller && st.controller.seek) st.controller.seek(clamped);
+            fire('timeupdate');
+          } else {
+            nativeCur.set.call(v, val);
+          }
+        }
+      },
+      duration: {
+        get() { return st.active ? st.dur : nativeDur.get.call(v); }
+      },
+      paused: {
+        get() { return st.active ? st.paused : nativePaused.get.call(v); }
+      },
+      ended: {
+        get() { return st.active ? st.ended : nativeEnded.get.call(v); }
+      },
+      playbackRate: {
+        get() { return st.active ? st.rate : nativeRate.get.call(v); },
+        set(val) {
+          const r = Number(val) || 1;
+          st.rate = r;
+          if (st.active) {
+            if (st.controller && st.controller.setRate) st.controller.setRate(r);
+          } else {
+            nativeRate.set.call(v, r);
+          }
+        }
+      },
+      volume: {
+        get() { return st.active ? st.vol : nativeVol.get.call(v); },
+        set(val) {
+          const nv = Math.max(0, Math.min(1, Number(val) || 0));
+          st.vol = nv;
+          if (st.active) {
+            if (st.controller && st.controller.setVol) st.controller.setVol(nv);
+          } else {
+            nativeVol.set.call(v, nv);
+          }
+        }
+      },
+      muted: {
+        get() { return st.active ? st.muted : nativeMuted.get.call(v); },
+        set(val) {
+          const m = Boolean(val);
+          st.muted = m;
+          if (st.active) {
+            if (st.controller && st.controller.setMuted) st.controller.setMuted(m);
+          } else {
+            nativeMuted.set.call(v, m);
+          }
+        }
+      },
+      readyState: {
+        get() { return st.active ? st.readyState : nativeReady.get.call(v); }
+      },
+      videoWidth: {
+        get() { return st.active ? st.vw : nativeVW.get.call(v); }
+      },
+      videoHeight: {
+        get() { return st.active ? st.vh : nativeVH.get.call(v); }
+      }
+    });
+
+    v.play = function() {
+      if (st.active) {
+        if (st.passthrough) setPassthrough(false);
+        if (st.controller && st.controller.play) st.controller.play();
+        return Promise.resolve();
+      }
+      return nativePlay.call(v);
+    };
+    v.pause = function() {
+      if (st.active) {
+        if (st.controller && st.controller.pause) st.controller.pause();
+        return;
+      }
+      return nativePause.call(v);
+    };
+    v.load = function() {
+      if (st.active) return;
+      return nativeLoad.call(v);
+    };
+
+    function drawEmbedSlate(ctx, w, h) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#161b26');
+      grad.addColorStop(1, '#0d1017');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (st.thumbImg && st.thumbImg.complete && st.thumbImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.68;
+        const iw = st.thumbImg.naturalWidth, ih = st.thumbImg.naturalHeight;
+        const sc = Math.min(w / iw, h / ih);
+        const dw = iw * sc, dh = ih * sc;
+        ctx.drawImage(st.thumbImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 2;
+        const step = Math.round(Math.min(w, h) / 8);
+        for (let x = step; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = step; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
+
+      const pad = Math.round(Math.min(w, h) * 0.04);
+      const badgeH = Math.max(36, Math.round(Math.min(w, h) * 0.065));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+      ctx.fillRect(pad, pad, Math.min(w - pad * 2, Math.round(w * 0.72)), badgeH * 1.85);
+      ctx.fillStyle = '#60a5fa';
+      ctx.font = `bold ${Math.round(badgeH * 0.52)}px Inter, Arial, sans-serif`;
+      const pName = st.platform === 'facebook' ? 'FACEBOOK REELS / VIDEO' : st.platform.toUpperCase();
+      ctx.fillText(`${pName}  •  Mốc ${formatTimecode(st.cur)}`, pad + 14, pad + badgeH * 0.68);
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = `${Math.round(badgeH * 0.42)}px Inter, Arial, sans-serif`;
+      ctx.fillText(String(st.title || '').slice(0, 58), pad + 14, pad + badgeH * 1.42);
+    }
+
+    return {
+      get active() { return st.active; },
+      get platform() { return st.platform; },
+      drawEmbedSlate,
+      teardown
+    };
+  })();
+
+  /* =========================================================================
+   * 10c. GLOBAL UNDO / REDO ENGINE (Ctrl+Z restores ALL previous actions step-by-step, max 50!)
+   * ========================================================================= */
+  const MAX_UNDO_STEPS = 50;
+  let lastNoteUndoStamp = 0;
+
+  function cloneFeedbacksArray(arr) {
+    return JSON.parse(JSON.stringify(arr || []));
+  }
+
+  function captureFullAppSnapshot(label) {
+    return {
+      label: label || 'thao tác trước',
+      feedbacks: cloneFeedbacksArray(state.feedbacks),
+      editingId: state.editingId,
+      editingSnapshot: state.editingSnapshot,
+      draftNote: dom.noteInput ? dom.noteInput.value : '',
+      draftTag: state.draftTag,
+      draftIn: state.draftIn,
+      draftOut: state.draftOut,
+      draftWholeVideo: state.draftWholeVideo,
+      draftStrokes: JSON.parse(JSON.stringify(state.draftStrokes || [])),
+      draftDrawTime: state.draftDrawTime,
+      draftBaseFrameCanvas: state.draftBaseFrameCanvas,
+      draftAttachments: (state.draftAttachments || []).map(a => ({ ...a }))
+    };
+  }
+
+  function pushUndoSnapshot(label) {
+    if (state.currentVideoIdx < 0) return;
+    state.undoStack.push(captureFullAppSnapshot(label));
+    if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+    state.redoStack = [];
+  }
+
+  function applyAppSnapshot(snap) {
+    if (!snap) return;
+    closeInlineTextInput(false);
+    state.feedbacks = cloneFeedbacksArray(snap.feedbacks);
+    state.editingId = snap.editingId;
+    state.editingSnapshot = snap.editingSnapshot;
+    state.draftTag = snap.draftTag || '';
+    state.draftIn = snap.draftIn;
+    state.draftOut = snap.draftOut;
+    state.draftWholeVideo = Boolean(snap.draftWholeVideo);
+    state.draftStrokes = JSON.parse(JSON.stringify(snap.draftStrokes || []));
+    state.draftDrawTime = snap.draftDrawTime;
+    state.draftBaseFrameCanvas = snap.draftBaseFrameCanvas || null;
+    state.draftAttachments = (snap.draftAttachments || []).map(a => ({ ...a }));
+    state.selectedStrokeIdx = -1;
+    state.draggingTextStroke = null;
+    if (dom.noteInput) dom.noteInput.value = snap.draftNote || '';
+    if (dom.endPickToggle) dom.endPickToggle.classList.toggle('active', state.draftWholeVideo);
+
+    renderDraftAttachments();
+    renderTagPills();
+    redrawOverlayCanvas();
+    updateComposerHeader();
+    renderFeedbackList();
+    renderTimelineMarkers();
+    if (typeof updateAutocompleteGhost === 'function') updateAutocompleteGhost();
+    schedulePersist('undo_redo');
+  }
+
+  function performGlobalUndo() {
+    if (state.activeTextInput) {
+      closeInlineTextInput(false);
+      return;
+    }
+    if (state.undoStack.length === 0) {
+      showToast('Không còn thao tác nào trước đó để hoàn tác.', 'info', 1500);
+      return;
+    }
+    const prev = state.undoStack.pop();
+    state.redoStack.push(captureFullAppSnapshot(prev.label));
+    applyAppSnapshot(prev);
+    showToast(`↩ Đã hoàn tác: ${prev.label}`, 'info', 1700);
+  }
+
+  function performGlobalRedo() {
+    if (state.redoStack.length === 0) return;
+    const next = state.redoStack.pop();
+    state.undoStack.push(captureFullAppSnapshot(next.label));
+    applyAppSnapshot(next);
+    showToast(`↪ Đã làm lại: ${next.label}`, 'info', 1700);
+  }
+
   function snapshotRawVideoFrame() {
     const v = dom.videoEl;
     if (!v.videoWidth || !v.videoHeight) return null;
     const raw = document.createElement('canvas');
     raw.width = v.videoWidth;
     raw.height = v.videoHeight;
-    raw.getContext('2d').drawImage(v, 0, 0, raw.width, raw.height);
+    const ctx = raw.getContext('2d');
+    if (embedMediaDriver.active) {
+      embedMediaDriver.drawEmbedSlate(ctx, raw.width, raw.height);
+    } else {
+      ctx.drawImage(v, 0, 0, raw.width, raw.height);
+    }
     return raw;
   }
 
   function pushDraftStroke(stroke) {
+    pushUndoSnapshot('nét vẽ trên khung hình');
     if (state.draftStrokes.length === 0) {
       state.draftDrawTime = dom.videoEl.currentTime || 0;
       state.draftBaseFrameCanvas = snapshotRawVideoFrame();
@@ -5011,6 +5976,8 @@ ${anchorsXml}
 
     if (baseFrameCanvas) {
       ctx.drawImage(baseFrameCanvas, 0, 0, w, h);
+    } else if (embedMediaDriver.active) {
+      embedMediaDriver.drawEmbedSlate(ctx, w, h);
     } else {
       ctx.drawImage(v, 0, 0, w, h);
     }
@@ -5046,7 +6013,7 @@ ${anchorsXml}
     const v = dom.videoEl;
     const w = v.videoWidth || 1280;
     const h = v.videoHeight || 720;
-    if (v.readyState < 2 && !state.draftBaseFrameCanvas) {
+    if (!embedMediaDriver.active && v.readyState < 2 && !state.draftBaseFrameCanvas) {
       showToast('Video chưa tải xong khung hình để copy.', 'error');
       return;
     }
@@ -5057,6 +6024,8 @@ ${anchorsXml}
     const ctx = off.getContext('2d');
     if (state.draftBaseFrameCanvas) {
       ctx.drawImage(state.draftBaseFrameCanvas, 0, 0, w, h);
+    } else if (embedMediaDriver.active) {
+      embedMediaDriver.drawEmbedSlate(ctx, w, h);
     } else {
       ctx.drawImage(v, 0, 0, w, h);
     }
@@ -5083,6 +6052,7 @@ ${anchorsXml}
       showToast('Hãy mở video trước khi dán ảnh vào feedback.', 'info');
       return;
     }
+    const beforeSnap = captureFullAppSnapshot('đính kèm ảnh');
     let added = 0;
     for (const blob of blobs) {
       if (!blob || !blob.type.startsWith('image/')) continue;
@@ -5100,6 +6070,9 @@ ${anchorsXml}
       }
     }
     if (added > 0) {
+      state.undoStack.push(beforeSnap);
+      if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+      state.redoStack = [];
       if (!dom.videoEl.paused) pauseVideo();
       renderDraftAttachments();
       updateComposerBadges();
@@ -5131,6 +6104,7 @@ ${anchorsXml}
       rm.title = 'Gỡ ảnh này';
       rm.addEventListener('click', (e) => {
         e.stopPropagation();
+        pushUndoSnapshot('gỡ ảnh đính kèm');
         state.draftAttachments.splice(idx, 1);
         renderDraftAttachments();
         updateComposerBadges();
@@ -5168,12 +6142,13 @@ ${anchorsXml}
       return;
     }
 
-    // 2. On Desktop: pasting a Google Drive / Synology NAS / direct video link anywhere outside inputs -> immediately open & play!
+    // 2. Universal Ctrl+V Link Catcher: pasting ANY URL (Drive, TikTok, YouTube, FB Reels, Vimeo, Sheet, Docs, NAS, Web...) outside text inputs opens it immediately!
     if (desktop && !isTextInputFocused() && !dom.accountModal.classList.contains('open')) {
       const txt = (cd.getData('text/plain') || '').trim();
-      if (/^https?:\/\/(drive\.google\.com|docs\.google\.com|.+:500[01]\/|.*\/d\/[fs]\/|.*\.(mp4|mov|webm|mkv)(\?|$))/i.test(txt)) {
+      if (/^(https?:\/\/\S+|www\.[a-z0-9.-]+\.[a-z]{2,}\/\S*)$/i.test(txt)) {
         e.preventDefault();
-        openLinkModal(txt);
+        const normalizedUrl = /^https?:\/\//i.test(txt) ? txt : ('https://' + txt);
+        openLinkModal(normalizedUrl);
         submitOnlineLink();
       }
     }
@@ -5721,20 +6696,33 @@ ${anchorsXml}
       state.currentVideoIdx = index;
     }
     state.feedbacks = [];
+    state.undoStack = [];
+    state.redoStack = [];
     state.watched = Boolean(item.watched);
     state.detectedFps = 30;
     state.fpsSamples = [];
     state.lastFrameMediaTime = null;
+    if (typeof setTimelineZoom === 'function') setTimelineZoom(1);
 
     // If clicking an online video from saved history whose stream session isn't active yet -> auto re-resolve!
     if (desktop && item.isOnline && !item.streamUrl && item.sourceUrl) {
       dom.emptyState.style.display = 'none';
       dom.videoFrameBox.classList.add('visible');
       showVideoSpinner(`Đang kết nối lại "${item.name}"...`);
-      const res = await desktop.online.resolveLink(item.sourceUrl);
-      if (!res || !res.ok) {
+      let res = null;
+      try {
+        res = await desktop.online.resolveLink(item.sourceUrl);
+      } catch (err) {
+        res = { ok: false, error: err.message || String(err) };
+      }
+      if (!res || !res.ok || !res.streamUrl) {
         hideVideoSpinner();
-        showToast((res && res.error) ? res.error : 'Không thể mở lại link video này.', 'error', 4200);
+        state.currentVideoIdx = -1;
+        dom.videoFrameBox.classList.remove('visible');
+        dom.emptyState.style.display = '';
+        if (res && !res.ok) {
+          showToast(res.error || 'Không thể mở lại link video này.', 'error', 4200);
+        }
         return;
       }
       item.streamUrl = res.streamUrl;
@@ -5773,11 +6761,15 @@ ${anchorsXml}
     dom.videoEl.playbackRate = state.playbackRate;
     dom.videoEl.load();
 
-    // Sync dedicated hover-preview video
+    // Sync dedicated hover-preview video (skip for embed SDK streams)
     state.previewSeeking = false;
     state.previewQueuedTime = null;
-    dom.previewVideoEl.src = mediaSrc;
-    dom.previewVideoEl.load();
+    if (mediaSrc.startsWith('qf-embed://')) {
+      dom.previewVideoEl.removeAttribute('src');
+    } else {
+      dom.previewVideoEl.src = mediaSrc;
+      dom.previewVideoEl.load();
+    }
 
     if (desktop && item.streamId) {
       startCachePolling(item.streamId);
@@ -5786,7 +6778,7 @@ ${anchorsXml}
     audioMeter.resetLevels();
 
     dom.topVideoName.textContent = item.isOnline ? `☁ ${item.name}` : item.name;
-    dom.copySheetBtn.disabled = false; dom.sendSheetBtn.disabled = false; dom.sendDocsBtn.disabled = false;
+    dom.copySheetBtn.disabled = false; if (dom.copyAiBtn) dom.copyAiBtn.disabled = false; dom.sendSheetBtn.disabled = false; dom.sendDocsBtn.disabled = false;
     if (dom.cfgSheetLinkBtn) dom.cfgSheetLinkBtn.disabled = false;
     if (dom.cfgDocsLinkBtn) dom.cfgDocsLinkBtn.disabled = false;
     if (desktop && dom.openExplorerBtn) {
@@ -5900,6 +6892,9 @@ ${anchorsXml}
 
   function sortFeedbacksInPlace() {
     state.feedbacks.sort((a, b) => {
+      const aw = Boolean(a && a.isWholeVideo);
+      const bw = Boolean(b && b.isWholeVideo);
+      if (aw !== bw) return aw ? -1 : 1;
       if (a.timeStart !== b.timeStart) return a.timeStart - b.timeStart;
       return (a.createdAt || 0) - (b.createdAt || 0);
     });
@@ -5940,9 +6935,11 @@ ${anchorsXml}
             const fb = snapshot.feedbacks[idx];
             const liveFb = state.feedbacks.find(x => x.id === fb.id);
             const seq = String(idx + 1).padStart(2, '0');
-            const tcPart = fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.5
-              ? `${formatTimeForFilename(fb.timeStart)}_${formatTimeForFilename(fb.timeEnd)}`
-              : formatTimeForFilename(fb.timeStart);
+            const tcPart = fb.isWholeVideo
+              ? 'ToanVideo'
+              : (fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.5
+                ? `${formatTimeForFilename(fb.timeStart)}_${formatTimeForFilename(fb.timeEnd)}`
+                : formatTimeForFilename(fb.timeStart));
 
             const frameImg = snapshot.imageMap.get(fb.id);
             if (frameImg && frameImg.bytes) {
@@ -6167,6 +7164,29 @@ ${anchorsXml}
   /* =========================================================================
    * 13. DRAFT / FEEDBACK WORKFLOW (ALWAYS CAPTURE SCREENSHOT + ATTACHMENTS)
    * ========================================================================= */
+  function loadPhraseMemory() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_PHRASE_MEMORY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim().length >= 3) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function rememberFeedbackPhrase(noteText) {
+    const lines = String(noteText || '').split('\n').map(s => s.trim()).filter(s => s.length >= 3);
+    if (lines.length === 0) return;
+    let mem = loadPhraseMemory();
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const p = lines[i];
+      const lower = p.toLowerCase();
+      mem = [p, ...mem.filter(x => x.toLowerCase() !== lower)];
+    }
+    if (mem.length > 300) mem = mem.slice(0, 300);
+    try { localStorage.setItem(STORAGE_KEY_PHRASE_MEMORY, JSON.stringify(mem)); } catch (_) {}
+  }
+
   function getCurrentDraftSignature() {
     return JSON.stringify({
       note: dom.noteInput.value.trim(),
@@ -6174,12 +7194,13 @@ ${anchorsXml}
       strokes: state.draftStrokes,
       attIds: state.draftAttachments.map(a => a.id),
       inPt: state.draftIn,
-      outPt: state.draftOut
+      outPt: state.draftOut,
+      wholeVideo: Boolean(state.draftWholeVideo)
     });
   }
 
   function hasDraftContent() {
-    return state.draftStrokes.length > 0 || dom.noteInput.value.trim().length > 0 || state.draftAttachments.length > 0;
+    return state.draftStrokes.length > 0 || dom.noteInput.value.trim().length > 0 || state.draftAttachments.length > 0 || state.draftWholeVideo;
   }
 
   function hasDraftChanges() {
@@ -6191,7 +7212,6 @@ ${anchorsXml}
 
   function resetDraftState() {
     closeInlineTextInput(false);
-    if (state.endPickMode) setEndPickMode(false, true);
     state.draftStrokes = [];
     state.selectedStrokeIdx = -1;
     state.draggingTextStroke = null;
@@ -6201,9 +7221,12 @@ ${anchorsXml}
     state.draftTag = '';
     state.draftIn = null;
     state.draftOut = null;
+    state.draftWholeVideo = false;
+    if (dom.endPickToggle) dom.endPickToggle.classList.remove('active');
     state.editingId = null;
     state.editingSnapshot = null;
     dom.noteInput.value = '';
+    if (typeof clearAutocompleteGhost === 'function') clearAutocompleteGhost();
     renderDraftAttachments();
     renderTagPills();
     redrawOverlayCanvas();
@@ -6214,7 +7237,6 @@ ${anchorsXml}
   async function commitCurrentDraft(shouldPlayAfter = true) {
     if (state.isCommitting) return;
     if (state.currentVideoIdx < 0) return;
-    if (state.endPickMode) setEndPickMode(false, true);
 
     closeInlineTextInput(true);
 
@@ -6231,31 +7253,37 @@ ${anchorsXml}
 
     state.isCommitting = true;
     try {
+      pushUndoSnapshot(state.editingId ? 'sửa feedback' : 'thêm feedback mới');
       const fps = getActiveFps();
       const nowTime = dom.videoEl.currentTime || 0;
       const noteText = dom.noteInput.value.trim();
       const strokes = cloneStrokes(state.draftStrokes);
+      const isWholeVideo = Boolean(state.draftWholeVideo);
+
+      if (noteText) rememberFeedbackPhrase(noteText);
 
       // Compute Start / End timecode
-      let timeStart = nowTime;
+      let timeStart = isWholeVideo ? 0 : nowTime;
       let timeEnd = null;
-      if (state.draftIn !== null && state.draftOut !== null) {
-        timeStart = Math.min(state.draftIn, state.draftOut);
-        timeEnd = Math.max(state.draftIn, state.draftOut);
-        if (Math.abs(timeEnd - timeStart) < 0.5) timeEnd = null;
-      } else if (state.draftIn !== null) {
-        if (Math.abs(nowTime - state.draftIn) >= 0.5) {
-          timeStart = Math.min(state.draftIn, nowTime);
-          timeEnd = Math.max(state.draftIn, nowTime);
-        } else {
-          timeStart = state.draftIn;
-        }
-      } else if (state.draftOut !== null) {
-        if (Math.abs(state.draftOut - nowTime) >= 0.5) {
-          timeStart = Math.min(nowTime, state.draftOut);
-          timeEnd = Math.max(nowTime, state.draftOut);
-        } else {
-          timeStart = state.draftOut;
+      if (!isWholeVideo) {
+        if (state.draftIn !== null && state.draftOut !== null) {
+          timeStart = Math.min(state.draftIn, state.draftOut);
+          timeEnd = Math.max(state.draftIn, state.draftOut);
+          if (Math.abs(timeEnd - timeStart) < 0.5) timeEnd = null;
+        } else if (state.draftIn !== null) {
+          if (Math.abs(nowTime - state.draftIn) >= 0.5) {
+            timeStart = Math.min(state.draftIn, nowTime);
+            timeEnd = Math.max(state.draftIn, nowTime);
+          } else {
+            timeStart = state.draftIn;
+          }
+        } else if (state.draftOut !== null) {
+          if (Math.abs(state.draftOut - nowTime) >= 0.5) {
+            timeStart = Math.min(nowTime, state.draftOut);
+            timeEnd = Math.max(nowTime, state.draftOut);
+          } else {
+            timeStart = state.draftOut;
+          }
         }
       }
 
@@ -6281,17 +7309,16 @@ ${anchorsXml}
           fb.tag = state.draftTag;
           fb.strokes = strokes;
           fb.attachments = attRecords;
+          fb.isWholeVideo = isWholeVideo;
           fb.timeStart = timeStart;
           fb.timeEnd = timeEnd;
-          fb.frame = Math.round(timeStart * fps);
+          fb.frame = isWholeVideo ? 0 : Math.round(timeStart * fps);
 
           if (strokesChanged || !state.imageCache.has(fb.id)) {
             const capTime = state.draftDrawTime !== null ? state.draftDrawTime : nowTime;
             fb.captureTime = capTime;
             const captured = await captureFrameImage(strokes, state.draftBaseFrameCanvas);
             if (captured) {
-              const old = state.imageCache.get(fb.id);
-              if (old && old.url) URL.revokeObjectURL(old.url);
               state.imageCache.set(fb.id, captured);
             }
           }
@@ -6308,13 +7335,14 @@ ${anchorsXml}
 
         state.feedbacks.push({
           id: newId,
+          isWholeVideo,
           timeStart,
           timeEnd,
           captureTime: capTime,
-          frame: Math.round(timeStart * fps),
+          frame: isWholeVideo ? 0 : Math.round(timeStart * fps),
           note: noteText,
           tag: state.draftTag,
-          color: pickNextMarkerColor(),
+          color: isWholeVideo ? '#ef4444' : pickNextMarkerColor(),
           status: 'Chưa sửa',
           strokes,
           attachments: attRecords,
@@ -6346,15 +7374,19 @@ ${anchorsXml}
     pauseVideo();
 
     const seekTarget = fb.captureTime !== undefined ? fb.captureTime : fb.timeStart;
-    dom.videoEl.currentTime = Math.max(0, Math.min(dom.videoEl.duration || seekTarget, seekTarget));
+    if (!fb.isWholeVideo) {
+      dom.videoEl.currentTime = Math.max(0, Math.min(dom.videoEl.duration || seekTarget, seekTarget));
+    }
 
     state.editingId = fb.id;
     state.draftStrokes = cloneStrokes(fb.strokes || []);
     state.draftDrawTime = seekTarget;
     state.draftBaseFrameCanvas = null;
     state.draftTag = fb.tag || '';
-    state.draftIn = fb.timeStart;
-    state.draftOut = (fb.timeEnd !== null && fb.timeEnd !== undefined) ? fb.timeEnd : null;
+    state.draftWholeVideo = Boolean(fb.isWholeVideo);
+    state.draftIn = fb.isWholeVideo ? null : fb.timeStart;
+    state.draftOut = (!fb.isWholeVideo && fb.timeEnd !== null && fb.timeEnd !== undefined) ? fb.timeEnd : null;
+    if (dom.endPickToggle) dom.endPickToggle.classList.toggle('active', state.draftWholeVideo);
     state.draftAttachments = (fb.attachments || []).map(att => {
       const cached = state.attachmentCache.get(att.id);
       return cached ? { id: att.id, fileName: att.fileName, ...cached } : null;
@@ -6362,6 +7394,7 @@ ${anchorsXml}
 
     dom.noteInput.value = fb.note || '';
     state.editingSnapshot = getCurrentDraftSignature();
+    if (typeof updateAutocompleteGhost === 'function') updateAutocompleteGhost();
 
     renderDraftAttachments();
     renderTagPills();
@@ -6374,6 +7407,7 @@ ${anchorsXml}
   function toggleFeedbackStatus(fbId) {
     const fb = state.feedbacks.find(x => x.id === fbId);
     if (!fb) return;
+    pushUndoSnapshot('đổi trạng thái feedback');
     fb.status = fb.status === 'Đã sửa' ? 'Chưa sửa' : 'Đã sửa';
     renderFeedbackList();
     renderTimelineMarkers();
@@ -6383,20 +7417,10 @@ ${anchorsXml}
   function deleteFeedback(fbId) {
     const idx = state.feedbacks.findIndex(x => x.id === fbId);
     if (idx < 0) return;
-    const [removed] = state.feedbacks.splice(idx, 1);
+    pushUndoSnapshot('xóa feedback');
+    state.feedbacks.splice(idx, 1);
 
-    const cached = state.imageCache.get(fbId);
-    if (cached && cached.url) URL.revokeObjectURL(cached.url);
-    state.imageCache.delete(fbId);
-
-    if (removed && Array.isArray(removed.attachments)) {
-      for (const att of removed.attachments) {
-        const ac = state.attachmentCache.get(att.id);
-        if (ac && ac.url) URL.revokeObjectURL(ac.url);
-        state.attachmentCache.delete(att.id);
-      }
-    }
-
+    // Keep imageCache & attachmentCache alive in memory during current video session so Ctrl+Z restores deleted feedback + images instantly!
     if (state.editingId === fbId) {
       resetDraftState();
     }
@@ -6404,7 +7428,7 @@ ${anchorsXml}
     renderFeedbackList();
     renderTimelineMarkers();
     schedulePersist('delete');
-    showToast('Đã xóa feedback và cập nhật Excel.');
+    showToast('Đã xóa feedback (bấm Ctrl+Z nếu muốn khôi phục).');
   }
 
   /* =========================================================================
@@ -6442,11 +7466,6 @@ ${anchorsXml}
   async function togglePlayPause() {
     if (state.currentVideoIdx < 0) return;
     if (dom.videoEl.paused) {
-      if (state.endPickMode) {
-        // In "Chọn End" mode: just play forward, keep the current draft untouched
-        playVideo();
-        return;
-      }
       await commitCurrentDraft(true);
     } else {
       pauseVideo();
@@ -6463,6 +7482,8 @@ ${anchorsXml}
 
   function setInPoint() {
     if (state.currentVideoIdx < 0) return;
+    pushUndoSnapshot('đặt mốc Start');
+    if (state.draftWholeVideo) setWholeVideoMode(false, true);
     state.draftIn = dom.videoEl.currentTime || 0;
     renderTimelineMarkers();
     updateComposerHeader();
@@ -6471,58 +7492,33 @@ ${anchorsXml}
 
   function setOutPoint() {
     if (state.currentVideoIdx < 0) return;
+    pushUndoSnapshot('đặt mốc End');
+    if (state.draftWholeVideo) setWholeVideoMode(false, true);
     state.draftOut = dom.videoEl.currentTime || 0;
     if (state.draftIn === null) {
       state.draftIn = Math.max(0, Math.min(state.draftOut, dom.videoEl.currentTime || 0));
     }
-    if (state.endPickMode) setEndPickMode(false, true);
     renderTimelineMarkers();
     updateComposerHeader();
     showToast(`Mốc End (O): ${formatTimecode(state.draftOut)}`, 'info', 1300);
   }
 
-  /* "Chọn End" mode: keep current feedback draft, scrub/play to the end point, click video once to save End */
-  function setEndPickMode(on, silent = false) {
-    if (on && state.currentVideoIdx < 0) return;
-    state.endPickMode = Boolean(on);
-    dom.endPickToggle.classList.toggle('active', state.endPickMode);
-    document.body.classList.toggle('end-pick-mode', state.endPickMode);
-
-    if (state.endPickMode) {
-      closeInlineTextInput(true);
-      const now = dom.videoEl.currentTime || 0;
-      // Lock Start at the moment the feedback was made
-      if (state.draftIn === null) {
-        state.draftIn = state.draftDrawTime !== null ? state.draftDrawTime : now;
-      }
-      // Freeze the screenshot frame now so it stays at Start even after scrubbing to End
-      if (!state.draftBaseFrameCanvas && !state.editingId) {
-        state.draftDrawTime = state.draftDrawTime !== null ? state.draftDrawTime : now;
-        state.draftBaseFrameCanvas = snapshotRawVideoFrame();
-      }
-      dom.drawCanvas.style.opacity = '0.35';
-      renderTimelineMarkers();
-      if (!silent) showToast('Chọn End: kéo timeline hoặc phát tới điểm kết thúc, rồi click lên video để lưu End.', 'info', 3200);
-    } else {
-      dom.drawCanvas.style.opacity = '';
+  /* "Toàn Video" mode: marks this feedback as Whole Video (shaded light red in Excel, Word, Google Sheet & Docs!) */
+  function setWholeVideoMode(on, silent = false) {
+    if (on && state.currentVideoIdx < 0) {
+      showToast('Hãy mở video trước.', 'info');
+      return;
     }
-    updateComposerHeader();
-  }
-
-  function confirmEndPickAtCurrentTime() {
-    if (!dom.videoEl.paused) pauseVideo();
-    const t = dom.videoEl.currentTime || 0;
-    if (state.draftIn !== null && t < state.draftIn) {
-      // User picked a point before Start -> swap so range stays valid
-      state.draftOut = state.draftIn;
-      state.draftIn = t;
-    } else {
-      state.draftOut = t;
+    pushUndoSnapshot(on ? 'chọn Toàn Video' : 'bỏ chọn Toàn Video');
+    state.draftWholeVideo = Boolean(on);
+    if (dom.endPickToggle) dom.endPickToggle.classList.toggle('active', state.draftWholeVideo);
+    if (state.draftWholeVideo) {
+      state.draftIn = null;
+      state.draftOut = null;
+      if (!silent) showToast('🔴 Đã chọn Toàn Video — mục này sẽ được ghi "Toàn Video" và tô nền đỏ nhạt khi xuất Excel / Word / Sheet / Docs.', 'info', 2800);
     }
-    setEndPickMode(false, true);
     renderTimelineMarkers();
     updateComposerHeader();
-    showToast(`Đã lưu điểm End: ${formatTimecode(state.draftOut)} — bấm Enter để lưu feedback`, 'success', 2200);
   }
 
   /* =========================================================================
@@ -6554,18 +7550,7 @@ ${anchorsXml}
   }
 
   function undoStroke() {
-    if (state.activeTextInput) {
-      closeInlineTextInput(false);
-      return;
-    }
-    if (state.draftStrokes.length > 0) {
-      state.draftStrokes.pop();
-      if (state.draftStrokes.length === 0) {
-        state.draftDrawTime = null;
-        state.draftBaseFrameCanvas = null;
-      }
-      redrawOverlayCanvas();
-    }
+    performGlobalUndo();
   }
 
   function updateCanvasCursor() {
@@ -6695,8 +7680,13 @@ ${anchorsXml}
     const editIdx = parseInt(inp.dataset.editIdx, 10);
     if (editIdx >= 0 && state.draftStrokes[editIdx]) {
       const target = state.draftStrokes[editIdx];
+      const origText = inp.dataset.origText || '';
       if (commit) {
         const text = inp.value.trim();
+        if (text !== origText) {
+          target.text = origText;
+          pushUndoSnapshot('sửa chữ trên hình');
+        }
         if (text) {
           target.text = text;
           state.selectedStrokeIdx = editIdx;
@@ -6705,7 +7695,7 @@ ${anchorsXml}
           state.selectedStrokeIdx = -1;
         }
       } else {
-        target.text = inp.dataset.origText || '';
+        target.text = origText;
       }
       redrawOverlayCanvas();
     } else if (commit) {
@@ -6760,13 +7750,6 @@ ${anchorsXml}
 
     dom.colorPopover.classList.remove('open');
 
-    // "Chọn End" mode: one click on the video saves End at the current time (no drawing / no commit)
-    if (state.endPickMode) {
-      e.preventDefault();
-      confirmEndPickAtCurrentTime();
-      return;
-    }
-
     if (!dom.videoEl.paused) {
       pauseVideo();
       return;
@@ -6789,7 +7772,8 @@ ${anchorsXml}
         idx: hitTextIdx,
         offsetX: pt.x - target.x,
         offsetY: pt.y - target.y,
-        moved: false
+        moved: false,
+        beforeSnap: captureFullAppSnapshot('di chuyển chữ trên hình')
       };
       dom.drawCanvas.setPointerCapture(e.pointerId);
       redrawOverlayCanvas();
@@ -6867,6 +7851,11 @@ ${anchorsXml}
     }
 
     if (state.draggingTextStroke) {
+      if (state.draggingTextStroke.moved && state.draggingTextStroke.beforeSnap) {
+        state.undoStack.push(state.draggingTextStroke.beforeSnap);
+        if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+        state.redoStack = [];
+      }
       state.draggingTextStroke = null;
       try { dom.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
       redrawOverlayCanvas();
@@ -6950,6 +7939,23 @@ ${anchorsXml}
     return s;
   }
 
+  async function writeTextToClipboardSafe(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    }
+  }
+
   async function copyForGoogleSheet() {
     if (state.currentVideoIdx < 0) return;
 
@@ -6962,14 +7968,14 @@ ${anchorsXml}
       return;
     }
 
-    const header = ['STT', 'Timecode', 'Khung hình', 'Ghi chú', 'Tag', 'Trạng thái'];
+    const header = ['STT', 'Timecode', 'Khung hình', 'Ghi chú', 'Phân loại', 'Trạng thái'];
     const lines = [header.join('\t')];
 
     state.feedbacks.forEach((fb, idx) => {
       const row = [
         String(idx + 1),
-        formatRangeTimecode(fb.timeStart, fb.timeEnd),
-        String(fb.frame || 0),
+        formatFeedbackTimecode(fb),
+        fb.isWholeVideo ? '—' : String(fb.frame || 0),
         fb.note || '',
         fb.tag || '',
         fb.status === 'Đã sửa' ? 'Đã sửa' : 'Chưa sửa'
@@ -6977,21 +7983,276 @@ ${anchorsXml}
       lines.push(row.map(escapeTsvCell).join('\t'));
     });
 
-    const tsv = lines.join('\r\n');
-    try {
-      await navigator.clipboard.writeText(tsv);
-      showToast(`Đã copy ${state.feedbacks.length} dòng cho Google Sheet — bấm Ctrl+V để dán.`, 'success');
-    } catch (_) {
-      const ta = document.createElement('textarea');
-      ta.value = tsv;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(`Đã copy ${state.feedbacks.length} dòng cho Google Sheet.`, 'success');
+    await writeTextToClipboardSafe(lines.join('\r\n'));
+    showToast(`📋 Đã copy ${state.feedbacks.length} dòng chuẩn bảng Excel / Google Sheet — bấm Ctrl+V để dán!`, 'success');
+  }
+
+  function describeFrameRegionVN(nx, ny) {
+    const col = nx < 0.34 ? 'bên trái' : (nx > 0.66 ? 'bên phải' : 'chính giữa');
+    let row = 'giữa khung hình';
+    if (ny < 0.28) row = 'phía trên';
+    else if (ny > 0.72) row = 'phía dưới (vùng phụ đề / sub)';
+    if (col === 'chính giữa' && row === 'giữa khung hình') return 'trung tâm khung hình';
+    return `${row} ${col}`;
+  }
+
+  function describeHexColorVN(hex) {
+    const h = String(hex || '').toLowerCase();
+    const map = {
+      '#ef4444': 'đỏ', '#ff5252': 'đỏ', '#f97316': 'cam', '#facc15': 'vàng', '#eab308': 'vàng',
+      '#22c55e': 'xanh lá', '#00e676': 'xanh lá', '#06b6d4': 'xanh ngọc', '#3b82f6': 'xanh dương',
+      '#29b6f6': 'xanh dương', '#ec4899': 'hồng', '#e040fb': 'tím', '#ffffff': 'trắng'
+    };
+    return map[h] || h || 'đỏ';
+  }
+
+  function describeStrokesForAI(strokes) {
+    if (!Array.isArray(strokes) || strokes.length === 0) return [];
+    return strokes.map((s, idx) => {
+      const colName = describeHexColorVN(s.color);
+      if (s.type === 'text') {
+        const reg = describeFrameRegionVN(Number(s.x) || 0.5, Number(s.y) || 0.5);
+        const pctX = Math.round((Number(s.x) || 0) * 100);
+        const pctY = Math.round((Number(s.y) || 0) * 100);
+        return `Ghi chú chữ màu ${colName} viết trực tiếp đè lên hình tại **${reg}** (x=${pctX}%, y=${pctY}%): *"${s.text || ''}"*`;
+      }
+      const x1 = Number(s.x1) || 0, y1 = Number(s.y1) || 0;
+      const x2 = Number(s.x2) || 0, y2 = Number(s.y2) || 0;
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+      const wPct = Math.max(1, Math.round(Math.abs(x2 - x1) * 100));
+      const hPct = Math.max(1, Math.round(Math.abs(y2 - y1) * 100));
+      if (s.type === 'arrow') {
+        const fromReg = describeFrameRegionVN(x1, y1);
+        const toReg = describeFrameRegionVN(x2, y2);
+        return `Mũi tên màu ${colName} chỉ từ ${fromReg} hướng thẳng vào **${toReg}** (tọa độ đích x=${Math.round(x2 * 100)}%, y=${Math.round(y2 * 100)}%)`;
+      }
+      if (s.type === 'circle') {
+        const reg = describeFrameRegionVN(cx, cy);
+        return `Khoanh vùng tròn/elip màu ${colName} đánh dấu tại **${reg}** (kích thước vùng khoanh ~${wPct}% × ${hPct}% khung hình, tâm x=${Math.round(cx * 100)}%, y=${Math.round(cy * 100)}%)`;
+      }
+      const reg = describeFrameRegionVN(cx, cy);
+      return `Khoanh khung chữ nhật màu ${colName} đánh dấu tại **${reg}** (rộng ${wPct}% × cao ${hPct}% khung hình, tâm x=${Math.round(cx * 100)}%, y=${Math.round(cy * 100)}%)`;
+    });
+  }
+
+  async function copyMarkdownForAI() {
+    if (state.currentVideoIdx < 0) return;
+    if (hasDraftChanges()) {
+      await commitCurrentDraft(false);
     }
+    if (state.feedbacks.length === 0) {
+      showToast('Video này chưa có feedback nào để copy cho AI.', 'info');
+      return;
+    }
+
+    const vItem = state.videos[state.currentVideoIdx];
+    const vw = dom.videoEl.videoWidth || 0;
+    const vh = dom.videoEl.videoHeight || 0;
+    const ratioLabel = (vw && vh) ? (vh > vw ? 'Dọc (9:16 Reels/TikTok/Shorts)' : (vw > vh ? 'Ngang (16:9 Landscape)' : 'Vuông (1:1)')) : 'Chưa xác định';
+    const durStr = formatTimecode(dom.videoEl.duration || 0);
+    const fps = getActiveFps();
+    const wholeCount = state.feedbacks.filter(f => f.isWholeVideo).length;
+    const doneCount = state.feedbacks.filter(f => f.status === 'Đã sửa').length;
+    const pendingCount = state.feedbacks.length - doneCount;
+
+    const md = [];
+    md.push(`# 📋 BÁO CÁO FEEDBACK CHỈNH SỬA VIDEO`);
+    md.push('');
+    md.push(`## 1. Thông tin tổng quan Video`);
+    md.push(`- **Tên video:** \`${vItem ? vItem.name : 'Video'}\``);
+    if (vItem && vItem.sourceUrl) md.push(`- **Nguồn / Link video:** ${vItem.sourceUrl}`);
+    md.push(`- **Thời lượng:** \`${durStr}\`  |  **FPS:** \`${fps} fps\``);
+    if (vw && vh) md.push(`- **Độ phân giải & Khung hình:** \`${vw}×${vh}\` — ${ratioLabel}`);
+    md.push(`- **Tổng số mục Feedback:** **${state.feedbacks.length} mục** *(Chưa sửa: ${pendingCount} · Đã sửa: ${doneCount}${wholeCount > 0 ? ` · Ghi chú Toàn Video: ${wholeCount}` : ''})*`);
+    md.push(`- **Thời điểm xuất:** ${formatDateVN(new Date())}`);
+    md.push('');
+    md.push(`---`);
+    md.push('');
+    md.push(`## 2. Chi tiết từng hạng mục cần chỉnh sửa`);
+    md.push('');
+
+    state.feedbacks.forEach((fb, idx) => {
+      const tcStr = formatFeedbackTimecode(fb);
+      const isWhole = Boolean(fb.isWholeVideo);
+      const status = fb.status === 'Đã sửa' ? '✅ Đã sửa' : '⏳ Chưa sửa';
+      const headingBadge = isWhole
+        ? `🔴 [TOÀN VIDEO — ÁP DỤNG XUYÊN SUỐT CẢ VIDEO]`
+        : `⏱️ [${tcStr}] (Frame #${fb.frame || 0})`;
+
+      md.push(`### Mục #${idx + 1} — ${headingBadge}`);
+      if (fb.tag) md.push(`- **Nhóm lỗi / Phân loại:** \`${fb.tag}\``);
+      md.push(`- **Trạng thái:** ${status}`);
+      md.push(`- **Yêu cầu chỉnh sửa:** ${fb.note ? fb.note.replace(/\n/g, '\n  ') : '*(Xem vùng khoanh đánh dấu trên hình khung hình)*'}`);
+
+      const strokeDescs = describeStrokesForAI(fb.strokes);
+      const hasSnap = state.imageCache.has(fb.id);
+      const atts = Array.isArray(fb.attachments) ? fb.attachments : [];
+      if (strokeDescs.length > 0 || atts.length > 0 || hasSnap) {
+        md.push(`- **Mô tả trực quan khung hình & đánh dấu (Visual Context):**`);
+        if (hasSnap && !isWhole) {
+          md.push(`  - Đã chụp ảnh khung hình thực tế tại mốc \`${formatTimecode(fb.captureTime !== undefined ? fb.captureTime : fb.timeStart)}\`.`);
+        }
+        if (strokeDescs.length > 0) {
+          strokeDescs.forEach((d, sIdx) => {
+            md.push(`  - Ký hiệu vẽ #${sIdx + 1}: ${d}.`);
+          });
+        } else {
+          md.push(`  - Không có nét khoanh vẽ thêm trên khung hình (chỉ ghi chú nội dung).`);
+        }
+        if (atts.length > 0) {
+          const attNames = atts.map((a, ai) => a.fileName || `Ảnh_tham_chiếu_${ai + 1}`).join(', ');
+          md.push(`  - Đính kèm **${atts.length} ảnh mẫu tham chiếu (REF)**: \`${attNames}\`.`);
+        }
+      }
+      md.push('');
+    });
+
+    md.push(`---`);
+    md.push(`> 💡 **Gợi ý xử lý cho AI:** Dữ liệu trên được xuất từ phần mềm *QuickForm Suite - Video Feedback*. Các mục gắn nhãn **[TOÀN VIDEO]** là yêu cầu tổng thể cần áp dụng xuyên suốt từ đầu đến cuối video; các mục có timecode & tọa độ khoanh vùng mô tả chính xác vị trí lỗi trên khung hình.`);
+
+    await writeTextToClipboardSafe(md.join('\n'));
+    showToast(`🤖 Đã copy bản Markdown đầy đủ (${state.feedbacks.length} mục + mô tả vùng vẽ hình) cho AI!`, 'success', 3200);
+  }
+
+  /* =========================================================================
+   * 16b. SMART GHOST-TEXT AUTOCOMPLETE (PREDICTS FULL PREVIOUS FEEDBACKS)
+   * ========================================================================= */
+  function stripVietnameseAccents(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase();
+  }
+
+  function getCandidateFeedbackPool() {
+    const out = [];
+    const seen = new Set();
+    const pushUnique = (s) => {
+      const clean = String(s || '').trim();
+      if (clean.length < 3) return;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(clean);
+    };
+
+    // 1. Most recent feedbacks in the current video (newest first!)
+    const currentByRecent = [...state.feedbacks].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    for (const fb of currentByRecent) {
+      if (fb && fb.note) {
+        fb.note.split('\n').forEach(pushUnique);
+      }
+    }
+    // 2. Cross-video remembered feedback history from localStorage
+    for (const p of loadPhraseMemory()) pushUnique(p);
+    // 3. Built-in practical editing phrases & tag templates
+    for (const p of DEFAULT_PHRASE_SUGGESTIONS) pushUnique(p);
+    for (const t of TAGS) pushUnique(t);
+    return out;
+  }
+
+  function clearAutocompleteGhost() {
+    state.autocompleteMatches = [];
+    state.autocompleteIdx = 0;
+    state.autocompletePrefixLen = 0;
+    if (dom.noteGhostBackdrop) dom.noteGhostBackdrop.innerHTML = '';
+    if (dom.noteSuggestBar) {
+      dom.noteSuggestBar.innerHTML = '';
+      dom.noteSuggestBar.classList.remove('visible');
+    }
+  }
+
+  function updateAutocompleteGhost() {
+    if (!dom.noteInput || !dom.noteGhostBackdrop) return;
+    const val = dom.noteInput.value;
+    const selStart = dom.noteInput.selectionStart;
+    const selEnd = dom.noteInput.selectionEnd;
+
+    // Only suggest when cursor is at the end of the text (or end of current last line) without text selection
+    if (!val || selStart !== selEnd || selEnd !== val.length) {
+      clearAutocompleteGhost();
+      return;
+    }
+
+    const lastNl = val.lastIndexOf('\n');
+    const curLine = val.slice(lastNl + 1);
+    const trimmedLine = curLine.trimStart();
+    if (trimmedLine.length < 2) {
+      clearAutocompleteGhost();
+      return;
+    }
+
+    const lowerQuery = trimmedLine.toLowerCase();
+    const asciiQuery = stripVietnameseAccents(trimmedLine);
+    const pool = getCandidateFeedbackPool();
+
+    const exactMatches = [];
+    const accentLooseMatches = [];
+    for (const cand of pool) {
+      if (cand.length <= trimmedLine.length) continue;
+      if (cand.toLowerCase().startsWith(lowerQuery)) {
+        exactMatches.push(cand);
+      } else if (stripVietnameseAccents(cand).startsWith(asciiQuery)) {
+        accentLooseMatches.push(cand);
+      }
+    }
+
+    const matches = [...exactMatches, ...accentLooseMatches].slice(0, 4);
+    if (matches.length === 0) {
+      clearAutocompleteGhost();
+      return;
+    }
+
+    state.autocompleteMatches = matches;
+    if (state.autocompleteIdx >= matches.length) state.autocompleteIdx = 0;
+    state.autocompletePrefixLen = trimmedLine.length;
+
+    const chosen = matches[state.autocompleteIdx];
+    const suffix = chosen.slice(trimmedLine.length);
+
+    dom.noteGhostBackdrop.scrollTop = dom.noteInput.scrollTop;
+    dom.noteGhostBackdrop.innerHTML =
+      `<span class="ghost-typed">${xmlEscape(val)}</span>` +
+      `<span class="ghost-Rest">${xmlEscape(suffix)}</span>` +
+      `<span class="ghost-tab-hint">Tab ↹</span>`;
+
+    if (dom.noteSuggestBar) {
+      dom.noteSuggestBar.innerHTML = '';
+      matches.slice(0, 3).forEach((m, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'note-suggest-item' + (idx === state.autocompleteIdx ? ' selected' : '');
+        b.textContent = `↹ ${m}`;
+        b.title = 'Click hoặc bấm phím Tab để điền nguyên câu feedback này';
+        b.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          acceptAutocompleteSuggestion(idx);
+        });
+        dom.noteSuggestBar.appendChild(b);
+      });
+      dom.noteSuggestBar.classList.add('visible');
+    }
+  }
+
+  function acceptAutocompleteSuggestion(forceIdx = -1) {
+    if (!state.autocompleteMatches || state.autocompleteMatches.length === 0) return false;
+    const idx = forceIdx >= 0 ? forceIdx : state.autocompleteIdx;
+    const chosen = state.autocompleteMatches[idx] || state.autocompleteMatches[0];
+    if (!chosen) return false;
+
+    pushUndoSnapshot('điền gợi ý feedback');
+    const val = dom.noteInput.value;
+    const lastNl = val.lastIndexOf('\n');
+    const beforeLine = lastNl >= 0 ? val.slice(0, lastNl + 1) : '';
+    const leadingSpaces = (val.slice(lastNl + 1).match(/^\s*/) || [''])[0];
+    dom.noteInput.value = beforeLine + leadingSpaces + chosen;
+    dom.noteInput.focus();
+    dom.noteInput.setSelectionRange(dom.noteInput.value.length, dom.noteInput.value.length);
+    clearAutocompleteGhost();
+    updateComposerBadges();
+    return true;
   }
 
   /* =========================================================================
@@ -7009,8 +8270,18 @@ ${anchorsXml}
       btn.type = 'button';
       btn.className = 'tag-pill' + (state.draftTag === tag ? ' active' : '');
       btn.textContent = tag;
+      btn.title = `Chọn thẻ "${tag}" (tự điền nhanh vào ô nhập nếu ô đang trống)`;
       btn.addEventListener('click', () => {
-        state.draftTag = state.draftTag === tag ? '' : tag;
+        pushUndoSnapshot(`chọn thẻ "${tag}"`);
+        const turningOn = state.draftTag !== tag;
+        state.draftTag = turningOn ? tag : '';
+        if (turningOn && dom.noteInput && !dom.noteInput.value.trim()) {
+          if (state.currentVideoIdx >= 0 && !dom.videoEl.paused) pauseVideo();
+          dom.noteInput.value = tag + ': ';
+          dom.noteInput.focus();
+          dom.noteInput.setSelectionRange(dom.noteInput.value.length, dom.noteInput.value.length);
+          updateAutocompleteGhost();
+        }
         renderTagPills();
         updateComposerHeader();
       });
@@ -7032,9 +8303,9 @@ ${anchorsXml}
     }
 
     const paused = state.currentVideoIdx >= 0 && dom.videoEl.paused;
-    if (state.endPickMode && state.currentVideoIdx >= 0) {
+    if (state.draftWholeVideo && state.currentVideoIdx >= 0) {
       dom.stageStatusPill.classList.add('visible', 'has-draft');
-      dom.stageStatusText.textContent = `Chọn End · Start ${formatTimecode(state.draftIn || 0)} → kéo timeline / phát tới điểm kết thúc rồi click video (Esc để hủy)`;
+      dom.stageStatusText.textContent = '🔴 Chế độ Toàn Video · Bấm Enter để lưu (sẽ được tô đỏ nhạt khi xuất Excel / Word)';
     } else if (paused) {
       dom.stageStatusPill.classList.add('visible');
       const dirty = hasDraftContent();
@@ -7058,17 +8329,28 @@ ${anchorsXml}
   function updateComposerHeader() {
     const now = dom.videoEl.currentTime || 0;
 
-    if (document.activeElement !== dom.startTcInput) {
-      dom.startTcInput.value = state.draftIn !== null ? formatTimecode(state.draftIn) : '';
-      dom.startTcInput.placeholder = formatTimecode(now);
-    }
-    if (document.activeElement !== dom.endTcInput) {
-      dom.endTcInput.value = state.draftOut !== null ? formatTimecode(state.draftOut) : '';
+    if (dom.endPickToggle) {
+      dom.endPickToggle.classList.toggle('active', Boolean(state.draftWholeVideo));
     }
 
-    dom.tcStartField.classList.toggle('has-val', state.draftIn !== null);
-    dom.tcEndField.classList.toggle('has-val', state.draftOut !== null);
-    dom.clearRangeBtn.style.display = (state.draftIn !== null || state.draftOut !== null) ? 'inline-flex' : 'none';
+    if (state.draftWholeVideo) {
+      if (document.activeElement !== dom.startTcInput) dom.startTcInput.value = 'Toàn Video';
+      if (document.activeElement !== dom.endTcInput) dom.endTcInput.value = '';
+      dom.tcStartField.classList.add('has-val');
+      dom.tcEndField.classList.remove('has-val');
+      dom.clearRangeBtn.style.display = 'inline-flex';
+    } else {
+      if (document.activeElement !== dom.startTcInput) {
+        dom.startTcInput.value = state.draftIn !== null ? formatTimecode(state.draftIn) : '';
+        dom.startTcInput.placeholder = formatTimecode(now);
+      }
+      if (document.activeElement !== dom.endTcInput) {
+        dom.endTcInput.value = state.draftOut !== null ? formatTimecode(state.draftOut) : '';
+      }
+      dom.tcStartField.classList.toggle('has-val', state.draftIn !== null);
+      dom.tcEndField.classList.toggle('has-val', state.draftOut !== null);
+      dom.clearRangeBtn.style.display = (state.draftIn !== null || state.draftOut !== null) ? 'inline-flex' : 'none';
+    }
 
     if (state.editingId) {
       const idx = state.feedbacks.findIndex(x => x.id === state.editingId);
@@ -7134,9 +8416,10 @@ ${anchorsXml}
 
     dom.feedbackList.innerHTML = '';
     state.feedbacks.forEach((fb, idx) => {
-      const markerColor = getFeedbackColor(fb, idx);
+      const isWhole = Boolean(fb.isWholeVideo);
+      const markerColor = isWhole ? '#ef4444' : getFeedbackColor(fb, idx);
       const card = document.createElement('div');
-      card.className = 'fb-card' + (state.editingId === fb.id ? ' selected' : '');
+      card.className = 'fb-card' + (state.editingId === fb.id ? ' selected' : '') + (isWhole ? ' whole-video' : '');
       card.dataset.id = fb.id;
       card.style.borderLeft = `3px solid ${markerColor}`;
 
@@ -7163,8 +8446,8 @@ ${anchorsXml}
 
       const meta = document.createElement('div');
       meta.className = 'fb-meta';
-      const tcStr = formatRangeTimecode(fb.timeStart, fb.timeEnd);
-      meta.innerHTML = `<span class="fb-color-dot" style="background:${markerColor}"></span><span class="fb-index">#${idx + 1}</span><span class="fb-tc">${tcStr}</span>${fb.tag ? `<span class="fb-tag">${xmlEscape(fb.tag)}</span>` : ''}`;
+      const tcStr = formatFeedbackTimecode(fb);
+      meta.innerHTML = `<span class="fb-color-dot" style="background:${markerColor}"></span><span class="fb-index">#${idx + 1}</span><span class="fb-tc${isWhole ? ' whole-video-pill' : ''}">${xmlEscape(tcStr)}</span>${fb.tag ? `<span class="fb-tag">${xmlEscape(fb.tag)}</span>` : ''}`;
 
       const noteEl = document.createElement('div');
       noteEl.className = 'fb-note' + (!fb.note ? ' empty-note' : '');
@@ -7373,7 +8656,7 @@ ${anchorsXml}
         dom.emptyState.style.display = 'flex';
         dom.topVideoName.textContent = 'Chưa mở video';
         dom.topVideoMeta.style.display = 'none';
-        dom.copySheetBtn.disabled = true; dom.sendSheetBtn.disabled = true; dom.sendDocsBtn.disabled = true;
+        dom.copySheetBtn.disabled = true; if (dom.copyAiBtn) dom.copyAiBtn.disabled = true; dom.sendSheetBtn.disabled = true; dom.sendDocsBtn.disabled = true;
         if (dom.cfgSheetLinkBtn) dom.cfgSheetLinkBtn.disabled = true;
         if (dom.cfgDocsLinkBtn) dom.cfgDocsLinkBtn.disabled = true;
         syncVideoGoogleLinkButtons();
@@ -7413,7 +8696,7 @@ ${anchorsXml}
     dom.emptyState.style.display = 'flex';
     dom.topVideoName.textContent = 'Chưa mở video';
     dom.topVideoMeta.style.display = 'none';
-    dom.copySheetBtn.disabled = true; dom.sendSheetBtn.disabled = true; dom.sendDocsBtn.disabled = true;
+    dom.copySheetBtn.disabled = true; if (dom.copyAiBtn) dom.copyAiBtn.disabled = true; dom.sendSheetBtn.disabled = true; dom.sendDocsBtn.disabled = true;
     if (dom.cfgSheetLinkBtn) dom.cfgSheetLinkBtn.disabled = true;
     if (dom.cfgDocsLinkBtn) dom.cfgDocsLinkBtn.disabled = true;
     syncVideoGoogleLinkButtons();
@@ -7592,8 +8875,9 @@ ${anchorsXml}
     const dur = dom.videoEl.duration;
     if (!Number.isFinite(dur) || dur <= 0) return;
 
-    // 1. Saved feedback NLE markers (each with its own distinct vibrant color)
+    // 1. Saved feedback NLE markers (each with its own distinct vibrant color; skip Toàn Video items)
     state.feedbacks.forEach((fb, idx) => {
+      if (fb && fb.isWholeVideo) return;
       const color = getFeedbackColor(fb, idx);
       const isSelected = fb.id === state.editingId;
       const hasRange = fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.25;
@@ -7604,6 +8888,7 @@ ${anchorsXml}
       let dragOrigStart = initStart;
       let dragOrigEnd = initEnd;
       let dragWasRange = hasRange;
+      let dragUndoSnap = null;
 
       buildNleMarkerDom({
         dur,
@@ -7617,6 +8902,7 @@ ${anchorsXml}
         onClickSelect: () => loadFeedbackForEditing(fb.id),
         onDragTop: async (phase, ctx) => {
           if (phase === 'start') {
+            dragUndoSnap = captureFullAppSnapshot(`di chuyển marker #${idx + 1}`);
             dragWasRange = fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.25;
             dragOrigStart = fb.timeStart;
             dragOrigEnd = dragWasRange ? fb.timeEnd : fb.timeStart;
@@ -7642,14 +8928,19 @@ ${anchorsXml}
             updateTimelineHoverPreview(ctx.clientX);
           } else if (phase === 'end') {
             if (!ctx.moved) {
+              dragUndoSnap = null;
               loadFeedbackForEditing(fb.id);
               return;
+            }
+            if (dragUndoSnap) {
+              state.undoStack.push(dragUndoSnap);
+              if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+              state.redoStack = [];
+              dragUndoSnap = null;
             }
             if (!dragWasRange && dom.videoEl.readyState >= 2) {
               const captured = await captureFrameImage(fb.strokes || [], null);
               if (captured) {
-                const old = state.imageCache.get(fb.id);
-                if (old && old.url) URL.revokeObjectURL(old.url);
                 state.imageCache.set(fb.id, captured);
               }
             }
@@ -7661,6 +8952,7 @@ ${anchorsXml}
         },
         onDragLeft: async (phase, ctx) => {
           if (phase === 'start') {
+            dragUndoSnap = captureFullAppSnapshot(`kéo Start marker #${idx + 1}`);
             const r = fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.25;
             dragOrigStart = fb.timeStart;
             dragOrigEnd = r ? fb.timeEnd : fb.timeStart;
@@ -7680,6 +8972,12 @@ ${anchorsXml}
             updateTimelineUI();
             updateTimelineHoverPreview(ctx.clientX);
           } else if (phase === 'end') {
+            if (dragUndoSnap && Math.abs(fb.timeStart - dragOrigStart) > 0.02) {
+              state.undoStack.push(dragUndoSnap);
+              if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+              state.redoStack = [];
+            }
+            dragUndoSnap = null;
             sortFeedbacksInPlace();
             renderFeedbackList();
             renderTimelineMarkers();
@@ -7688,6 +8986,7 @@ ${anchorsXml}
         },
         onDragRight: async (phase, ctx) => {
           if (phase === 'start') {
+            dragUndoSnap = captureFullAppSnapshot(`kéo End marker #${idx + 1}`);
             const r = fb.timeEnd !== null && fb.timeEnd !== undefined && Math.abs(fb.timeEnd - fb.timeStart) >= 0.25;
             dragOrigStart = fb.timeStart;
             dragOrigEnd = r ? fb.timeEnd : fb.timeStart;
@@ -7706,6 +9005,13 @@ ${anchorsXml}
             updateTimelineUI();
             updateTimelineHoverPreview(ctx.clientX);
           } else if (phase === 'end') {
+            const curEnd = fb.timeEnd !== null && fb.timeEnd !== undefined ? fb.timeEnd : fb.timeStart;
+            if (dragUndoSnap && Math.abs(curEnd - dragOrigEnd) > 0.02) {
+              state.undoStack.push(dragUndoSnap);
+              if (state.undoStack.length > MAX_UNDO_STEPS) state.undoStack.shift();
+              state.redoStack = [];
+            }
+            dragUndoSnap = null;
             sortFeedbacksInPlace();
             renderFeedbackList();
             renderTimelineMarkers();
@@ -7715,8 +9021,8 @@ ${anchorsXml}
       });
     });
 
-    // 2. Active Draft NLE marker (when paused or when Start/End is set while creating a new feedback)
-    if (!state.editingId && state.currentVideoIdx >= 0 && (dom.videoEl.paused || state.draftIn !== null || state.draftOut !== null)) {
+    // 2. Active Draft NLE marker (when paused or when Start/End is set while creating a new feedback, unless Toàn Video is toggled)
+    if (!state.editingId && !state.draftWholeVideo && state.currentVideoIdx >= 0 && (dom.videoEl.paused || state.draftIn !== null || state.draftOut !== null)) {
       const now = dom.videoEl.currentTime || 0;
       let dStart = state.draftIn !== null ? state.draftIn : (state.draftDrawTime !== null ? state.draftDrawTime : now);
       let dEnd = state.draftOut !== null ? state.draftOut : dStart;
@@ -7820,6 +9126,50 @@ ${anchorsXml}
     }
   }
 
+  function setTimelineZoom(newZoom, anchorClientX = null) {
+    const z = Math.max(1, Math.min(16, Math.round((Number(newZoom) || 1) * 100) / 100));
+    const vp = dom.timelineViewport;
+    const oldZoom = state.timelineZoom || 1;
+    let focusRatio = 0;
+
+    if (vp && dom.timelineTrackWrap) {
+      const vpRect = vp.getBoundingClientRect();
+      if (anchorClientX !== null && vpRect.width > 0) {
+        const localVpX = Math.max(0, Math.min(vpRect.width, anchorClientX - vpRect.left));
+        const oldTotalW = Math.max(1, dom.timelineTrackWrap.offsetWidth);
+        focusRatio = (vp.scrollLeft + localVpX) / oldTotalW;
+      } else {
+        const dur = dom.videoEl.duration || 0;
+        const cur = dom.videoEl.currentTime || 0;
+        focusRatio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+      }
+    }
+
+    state.timelineZoom = z;
+    if (dom.timelineTrackWrap) {
+      dom.timelineTrackWrap.style.width = `${z * 100}%`;
+    }
+    if (dom.timelineZoomSlider) {
+      dom.timelineZoomSlider.value = String(z);
+    }
+    if (dom.tlZoomResetBtn) {
+      dom.tlZoomResetBtn.textContent = `${z.toFixed(z % 1 === 0 ? 1 : (z * 10 % 1 === 0 ? 1 : 2))}x`;
+      dom.tlZoomResetBtn.classList.toggle('zoomed', z > 1.01);
+    }
+
+    if (vp && dom.timelineTrackWrap && z !== oldZoom) {
+      const vpW = vp.clientWidth || 1;
+      const newTotalW = vpW * z;
+      if (anchorClientX !== null) {
+        const vpRect = vp.getBoundingClientRect();
+        const localVpX = Math.max(0, Math.min(vpRect.width, anchorClientX - vpRect.left));
+        vp.scrollLeft = Math.max(0, focusRatio * newTotalW - localVpX);
+      } else {
+        vp.scrollLeft = z <= 1.01 ? 0 : Math.max(0, focusRatio * newTotalW - vpW * 0.5);
+      }
+    }
+  }
+
   function updateTimelineUI() {
     const cur = dom.videoEl.currentTime || 0;
     const dur = dom.videoEl.duration || 0;
@@ -7830,6 +9180,18 @@ ${anchorsXml}
     dom.tcCurrent.textContent = formatTimecode(cur);
     dom.tcDuration.textContent = formatTimecode(dur);
     dom.frameDisplay.textContent = `Khung ${Math.round(cur * getActiveFps())}`;
+
+    // Page-follow playhead smoothly during playback when Timeline is zoomed in
+    if (state.timelineZoom > 1.01 && !dom.videoEl.paused && !isScrubbing && dom.timelineViewport && dom.timelineTrackWrap) {
+      const vp = dom.timelineViewport;
+      const totalW = dom.timelineTrackWrap.offsetWidth || 1;
+      const playheadPx = (pct / 100) * totalW;
+      const viewLeft = vp.scrollLeft;
+      const viewRight = viewLeft + vp.clientWidth;
+      if (playheadPx > viewRight - 24 || playheadPx < viewLeft) {
+        vp.scrollLeft = Math.max(0, playheadPx - vp.clientWidth * 0.15);
+      }
+    }
   }
 
   function updatePlayPauseUI() {
@@ -7894,18 +9256,73 @@ ${anchorsXml}
     return combo === state.settings.shortcuts[action];
   }
 
-  // Dedicated Enter (save) & Alt+Enter (newline) handling in Note textarea
+  // Record typing bursts in noteInput onto the unified 50-step Undo Stack
+  dom.noteInput.addEventListener('beforeinput', (e) => {
+    if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') return;
+    const now = Date.now();
+    if (now - lastNoteUndoStamp > 650 || e.inputType === 'insertFromPaste') {
+      pushUndoSnapshot('gõ nội dung feedback');
+    }
+    lastNoteUndoStamp = now;
+  });
+
+  // Dedicated Enter (save), Tab (accept smart suggestion), Ctrl+Z (50-step Undo) & Alt+Enter (newline) in Note textarea
   dom.noteInput.addEventListener('keydown', async (e) => {
     if (e.isComposing || e.keyCode === 229) return; // Safe for Vietnamese Telex/VNI IME
+
+    // Global 50-step Undo / Redo even while cursor is inside noteInput!
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyZ') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) performGlobalRedo();
+      else performGlobalUndo();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyY') {
+      e.preventDefault();
+      e.stopPropagation();
+      performGlobalRedo();
+      return;
+    }
+
+    // Tab or ArrowRight at end of input accepts the inline ghost autocomplete suggestion!
+    if (state.autocompleteMatches && state.autocompleteMatches.length > 0) {
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        acceptAutocompleteSuggestion();
+        return;
+      }
+      if (e.key === 'ArrowDown' && state.autocompleteMatches.length > 1 && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        state.autocompleteIdx = (state.autocompleteIdx + 1) % state.autocompleteMatches.length;
+        updateAutocompleteGhost();
+        return;
+      }
+      if (e.key === 'ArrowUp' && state.autocompleteMatches.length > 1 && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        state.autocompleteIdx = (state.autocompleteIdx - 1 + state.autocompleteMatches.length) % state.autocompleteMatches.length;
+        updateAutocompleteGhost();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        clearAutocompleteGhost();
+        return;
+      }
+    }
 
     // Alt+Enter inserts a newline at cursor (just like Excel)
     if (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       e.stopPropagation();
+      pushUndoSnapshot('xuống dòng feedback');
       const el = dom.noteInput;
       const start = el.selectionStart;
       const end = el.selectionEnd;
       el.setRangeText('\n', start, end, 'end');
+      clearAutocompleteGhost();
       updateComposerBadges();
       return;
     }
@@ -7995,13 +9412,6 @@ ${anchorsXml}
       return;
     }
 
-    if (state.endPickMode && e.code === 'Escape') {
-      e.preventDefault();
-      setEndPickMode(false, true);
-      showToast('Đã tắt chế độ Chọn End.', 'info', 1200);
-      return;
-    }
-
     if (matchShortcut(e, 'copySheet')) {
       e.preventDefault();
       await copyForGoogleSheet();
@@ -8018,6 +9428,20 @@ ${anchorsXml}
       e.preventDefault();
       await commitCurrentDraft(true);
       return;
+    }
+
+    // Global 50-step Undo (Ctrl+Z) & Redo (Ctrl+Y / Ctrl+Shift+Z) outside text inputs — works paused OR playing!
+    if (!inAnyInput && state.currentVideoIdx >= 0) {
+      if (matchShortcut(e, 'undo') || ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyZ')) {
+        e.preventDefault();
+        performGlobalUndo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && ((e.shiftKey && e.code === 'KeyZ') || (!e.shiftKey && e.code === 'KeyY'))) {
+        e.preventDefault();
+        performGlobalRedo();
+        return;
+      }
     }
 
     if (inAnyInput) return;
@@ -8113,6 +9537,7 @@ ${anchorsXml}
     if (dom.videoEl.paused) {
       if ((e.code === 'Delete' || e.code === 'Backspace') && state.selectedStrokeIdx >= 0) {
         e.preventDefault();
+        pushUndoSnapshot('xóa chữ trên hình');
         state.draftStrokes.splice(state.selectedStrokeIdx, 1);
         state.selectedStrokeIdx = -1;
         if (state.draftStrokes.length === 0) {
@@ -8126,7 +9551,6 @@ ${anchorsXml}
       if (matchShortcut(e, 'toolArrow')) { e.preventDefault(); setTool('arrow'); return; }
       if (matchShortcut(e, 'toolRect')) { e.preventDefault(); setTool('rect'); return; }
       if (matchShortcut(e, 'toolText')) { e.preventDefault(); setTool('text'); return; }
-      if (matchShortcut(e, 'undo')) { e.preventDefault(); undoStroke(); return; }
     }
 
     if ((e.ctrlKey || e.metaKey) && e.code === 'Digit0') {
@@ -8227,8 +9651,9 @@ ${anchorsXml}
       feedbacks: state.feedbacks.map(fb => {
         const t = buildDocRowText(fb);
         return {
+          isWholeVideo: Boolean(fb.isWholeVideo),
           timecode: t.timecode,
-          frame: fb.frame || 0,
+          frame: fb.isWholeVideo ? 0 : (fb.frame || 0),
           note: fb.note || '',
           tag: fb.tag || '',
           status: fb.status === 'Đã sửa' ? 'Đã sửa' : 'Chưa sửa',
@@ -8660,6 +10085,9 @@ ${anchorsXml}
   dom.undoStrokeBtn.addEventListener('click', undoStroke);
   dom.clearStrokesBtn.addEventListener('click', () => {
     closeInlineTextInput(false);
+    if (state.draftStrokes.length > 0) {
+      pushUndoSnapshot('xóa toàn bộ nét vẽ trên khung');
+    }
     state.draftStrokes = [];
     state.draftDrawTime = null;
     state.draftBaseFrameCanvas = null;
@@ -8706,21 +10134,31 @@ ${anchorsXml}
     if (e.target.files && e.target.files.length > 0) addAttachmentBlobs(Array.from(e.target.files));
   });
 
-  // Start / End timecode controls in composer
+  // Start / End / Toàn Video timecode controls in composer
   dom.setStartBtn.addEventListener('click', () => setInPoint());
   dom.setEndBtn.addEventListener('click', () => setOutPoint());
   dom.endPickToggle.addEventListener('click', () => {
-    setEndPickMode(!state.endPickMode);
+    setWholeVideoMode(!state.draftWholeVideo);
     dom.endPickToggle.blur();
   });
   dom.clearRangeBtn.addEventListener('click', () => {
+    pushUndoSnapshot('xóa mốc thời gian');
     state.draftIn = null;
     state.draftOut = null;
+    state.draftWholeVideo = false;
+    if (dom.endPickToggle) dom.endPickToggle.classList.remove('active');
     renderTimelineMarkers();
     updateComposerHeader();
   });
 
   function applyTypedStartEnd() {
+    if (dom.startTcInput.value.trim().toLowerCase() === 'toàn video') {
+      if (!state.draftWholeVideo) setWholeVideoMode(true, true);
+      return;
+    }
+    pushUndoSnapshot('nhập mốc thời gian');
+    state.draftWholeVideo = false;
+    if (dom.endPickToggle) dom.endPickToggle.classList.remove('active');
     const dur = dom.videoEl.duration || Infinity;
     const sVal = parseTimecodeText(dom.startTcInput.value);
     const eVal = parseTimecodeText(dom.endTcInput.value);
@@ -8888,9 +10326,11 @@ ${anchorsXml}
     dom.timelineHoverLine.style.left = `${ratio * 100}%`;
     dom.timelineHoverLine.classList.add('visible');
 
-    // Clamp preview tooltip strictly inside track bounds
+    // Clamp preview tooltip strictly inside visible timelineBar bounds (accurate at any timeline zoom!)
+    const barRect = (dom.timelineBar || dom.timelineTrack).getBoundingClientRect();
+    const localBarX = clientX - barRect.left;
     const tipHalf = Math.max(60, (dom.timelinePreviewCanvas.width + 10) / 2);
-    const clampedX = Math.max(tipHalf, Math.min(width - tipHalf, x));
+    const clampedX = Math.max(tipHalf, Math.min(barRect.width - tipHalf, localBarX));
     dom.timelinePreview.style.left = `${clampedX}px`;
     dom.timelinePreview.classList.add('visible');
 
@@ -8937,6 +10377,44 @@ ${anchorsXml}
     if (!isScrubbing) hideTimelineHoverPreview();
   });
 
+  // Timeline Zoom In / Out slider, +/- buttons, 1.0x reset & Ctrl+Wheel / horizontal scroll
+  if (dom.timelineZoomSlider) {
+    dom.timelineZoomSlider.addEventListener('input', (e) => {
+      setTimelineZoom(parseFloat(e.target.value));
+    });
+    dom.timelineZoomSlider.addEventListener('change', () => dom.timelineZoomSlider.blur());
+  }
+  if (dom.tlZoomInBtn) {
+    dom.tlZoomInBtn.addEventListener('click', () => {
+      const cur = state.timelineZoom || 1;
+      setTimelineZoom(cur < 4 ? cur + 0.5 : cur + 1);
+    });
+  }
+  if (dom.tlZoomOutBtn) {
+    dom.tlZoomOutBtn.addEventListener('click', () => {
+      const cur = state.timelineZoom || 1;
+      setTimelineZoom(cur <= 4 ? cur - 0.5 : cur - 1);
+    });
+  }
+  if (dom.tlZoomResetBtn) {
+    dom.tlZoomResetBtn.addEventListener('click', () => setTimelineZoom(1));
+  }
+  if (dom.timelineViewport) {
+    dom.timelineViewport.addEventListener('wheel', (e) => {
+      if (state.currentVideoIdx < 0) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.25 : (1 / 1.25);
+        setTimelineZoom((state.timelineZoom || 1) * factor, e.clientX);
+        return;
+      }
+      if ((state.timelineZoom || 1) > 1.01 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        dom.timelineViewport.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
+
   // Playback speed & volume
   dom.playPauseBtn.addEventListener('click', togglePlayPause);
   dom.speedSelect.addEventListener('change', (e) => {
@@ -8970,8 +10448,21 @@ ${anchorsXml}
   dom.hidePanelBtn.addEventListener('click', toggleRightPanel);
   dom.expandPanelBtn.addEventListener('click', toggleRightPanel);
 
-  // Composer inputs & buttons
-  dom.noteInput.addEventListener('input', () => updateComposerBadges());
+  // Composer inputs, smart autocomplete & buttons
+  dom.noteInput.addEventListener('input', () => {
+    updateComposerBadges();
+    updateAutocompleteGhost();
+  });
+  dom.noteInput.addEventListener('scroll', () => {
+    if (dom.noteGhostBackdrop) dom.noteGhostBackdrop.scrollTop = dom.noteInput.scrollTop;
+  });
+  dom.noteInput.addEventListener('click', () => updateAutocompleteGhost());
+  dom.noteInput.addEventListener('keyup', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) updateAutocompleteGhost();
+  });
+  dom.noteInput.addEventListener('blur', () => {
+    setTimeout(() => clearAutocompleteGhost(), 120);
+  });
   dom.pasteImgBtn.addEventListener('click', handlePasteOrPickImageButton);
   dom.saveNoteBtn.addEventListener('click', () => commitCurrentDraft(false));
   dom.cancelEditBtn.addEventListener('click', () => resetDraftState());
@@ -8979,8 +10470,9 @@ ${anchorsXml}
   // Lightbox close
   dom.imageLightbox.addEventListener('click', () => dom.imageLightbox.classList.remove('open'));
 
-  // Copy for Google Sheet, Per-Video Link Picker & Non-blocking Floating Google Send
+  // Copy Text Excel, Copy Text cho AI, Per-Video Link Picker & Non-blocking Floating Google Send
   dom.copySheetBtn.addEventListener('click', copyForGoogleSheet);
+  if (dom.copyAiBtn) dom.copyAiBtn.addEventListener('click', copyMarkdownForAI);
   dom.sendSheetBtn.addEventListener('click', () => sendToGoogle('sheet'));
   dom.sendDocsBtn.addEventListener('click', () => sendToGoogle('docs'));
   if (dom.cfgSheetLinkBtn) dom.cfgSheetLinkBtn.addEventListener('click', () => configureCurrentVideoLink('sheet'));
@@ -9265,6 +10757,19 @@ ${anchorsXml}
         return;
       }
 
+      if (res.mode === 'pending_choice' || res.mode === 'folder_modal') {
+        dom.linkModal.classList.remove('open');
+        dom.onlineLinkInput.value = '';
+        return;
+      }
+
+      if (res.mode === 'nas_popup') {
+        dom.linkModal.classList.remove('open');
+        dom.onlineLinkInput.value = '';
+        showToast('Đã mở cửa sổ NAS (nhận phiên đã login). Do bảo mật trình duyệt chặn web ngoài lấy luồng nội bộ :5001, bạn bấm Tải xuống trên NAS rồi kéo thả video vào đây để feedback ngay!', 'info', 5200);
+        return;
+      }
+
       if (res.mode === 'chrome_app') {
         dom.linkModal.classList.remove('open');
         dom.onlineLinkInput.value = '';
@@ -9505,6 +11010,7 @@ ${anchorsXml}
   dom.teSizeDownBtn.addEventListener('click', () => {
     const s = state.draftStrokes[state.selectedStrokeIdx];
     if (s && s.type === 'text') {
+      pushUndoSnapshot('đổi cỡ chữ trên hình');
       const next = Math.max(0.016, (s.fontRatio || 0.032) - 0.005);
       s.fontRatio = next;
       state.defaultTextFontRatio = next;
@@ -9515,6 +11021,7 @@ ${anchorsXml}
   dom.teSizeUpBtn.addEventListener('click', () => {
     const s = state.draftStrokes[state.selectedStrokeIdx];
     if (s && s.type === 'text') {
+      pushUndoSnapshot('đổi cỡ chữ trên hình');
       const next = Math.min(0.095, (s.fontRatio || 0.032) + 0.005);
       s.fontRatio = next;
       state.defaultTextFontRatio = next;
@@ -9533,6 +11040,7 @@ ${anchorsXml}
   dom.teDeleteBtn.addEventListener('click', () => {
     const idx = state.selectedStrokeIdx;
     if (idx >= 0 && idx < state.draftStrokes.length) {
+      pushUndoSnapshot('xóa chữ trên hình');
       state.draftStrokes.splice(idx, 1);
       state.selectedStrokeIdx = -1;
       if (state.draftStrokes.length === 0) {

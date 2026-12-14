@@ -15,6 +15,8 @@
 
   // Built-in QuickForm Suite Web OAuth Client ID authorized for https://nguyentandaizzz-alt.github.io
   const BUILT_IN_WEB_CLIENT_ID = '364605867665-ja6sai4gj242em377ai9jfnt7hdclo8t.apps.googleusercontent.com';
+  // Referrer-restricted (nguyentandaizzz-alt.github.io/*) read-only Google Drive API key for login-free public Drive links
+  const BUILT_IN_PUBLIC_DRIVE_API_KEY = 'AIzaSyCzybUMvIbenPIddlJku2l6CH_oN0iEBUQ';
 
   const GOOGLE_SCOPES = [
     'openid',
@@ -748,11 +750,18 @@
     return getGoogleStatus();
   }
 
-  async function getValidAccessToken() {
+  function getSavedValidGoogleToken() {
     const tok = loadGoogleTok();
     if (tok && tok.access_token && tok.expiry > Date.now() + 30000) {
       return tok.access_token;
     }
+    return '';
+  }
+
+  async function getValidAccessToken() {
+    const existing = getSavedValidGoogleToken();
+    if (existing) return existing;
+    const tok = loadGoogleTok();
     await googleWebLogin(tok && tok.email ? '' : 'consent');
     const refreshed = loadGoogleTok();
     if (!refreshed || !refreshed.access_token) throw new Error('Phiên Google đã hết hạn — hãy bấm Đăng nhập Google.');
@@ -761,6 +770,34 @@
 
   class GApiErr extends Error {
     constructor(status, message) { super(message); this.status = status; }
+  }
+
+  // Read-only Drive helper that NEVER triggers an unprompted Google login popup:
+  // uses existing OAuth token if already signed in, otherwise falls back to the referrer-restricted public Drive API key.
+  async function gDriveRead(url) {
+    const savedTok = getSavedValidGoogleToken();
+    if (savedTok) {
+      const r = await fetch(url, { headers: { Authorization: `Bearer ${savedTok}` } });
+      const txt = await r.text();
+      let json = null;
+      try { json = txt ? JSON.parse(txt) : {}; } catch (_) {}
+      if (r.ok) return { json, authQuery: `access_token=${encodeURIComponent(savedTok)}` };
+      // If saved token didn't have access or expired, try public key before failing
+    }
+    if (!BUILT_IN_PUBLIC_DRIVE_API_KEY) {
+      throw new GApiErr(401, 'Link cần đăng nhập Google.');
+    }
+    const sep = url.includes('?') ? '&' : '?';
+    const pubUrl = `${url}${sep}key=${encodeURIComponent(BUILT_IN_PUBLIC_DRIVE_API_KEY)}`;
+    const r = await fetch(pubUrl);
+    const txt = await r.text();
+    let json = null;
+    try { json = txt ? JSON.parse(txt) : {}; } catch (_) {}
+    if (!r.ok) {
+      const msg = (json && json.error && json.error.message) || txt || `HTTP ${r.status}`;
+      throw new GApiErr(r.status, msg);
+    }
+    return { json, authQuery: `key=${encodeURIComponent(BUILT_IN_PUBLIC_DRIVE_API_KEY)}` };
   }
 
   async function gApi(method, url, body, extraHeaders = {}) {
@@ -980,6 +1017,26 @@
           fields: 'userEnteredFormat(wrapStrategy,verticalAlignment)'
         }
       });
+      // Highlight "Toàn Video" rows in light red (#FEE2E2) with bold crimson timecode
+      payload.feedbacks.forEach((fb, idx) => {
+        if (fb && (fb.isWholeVideo || fb.timecode === 'Toàn Video')) {
+          const rowStart = 5 + idx;
+          fmtReqs.push({
+            repeatCell: {
+              range: { sheetId: gid, startRowIndex: rowStart, endRowIndex: rowStart + 1, startColumnIndex: 0, endColumnIndex: totalCols },
+              cell: { userEnteredFormat: { backgroundColor: rgb(254, 226, 226) } },
+              fields: 'userEnteredFormat.backgroundColor'
+            }
+          });
+          fmtReqs.push({
+            repeatCell: {
+              range: { sheetId: gid, startRowIndex: rowStart, endRowIndex: rowStart + 1, startColumnIndex: 1, endColumnIndex: 2 },
+              cell: { userEnteredFormat: { textFormat: { bold: true, foregroundColor: rgb(185, 28, 28) } } },
+              fields: 'userEnteredFormat.textFormat(bold,foregroundColor)'
+            }
+          });
+        }
+      });
     }
     await gApi('POST', `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}:batchUpdate`, { requests: fmtReqs });
 
@@ -1086,9 +1143,29 @@
       }
     }
     ops.sort((a, b) => b.idx - a.idx);
+    const allDocReqs = ops.map(o => o.req);
+    // Highlight "Toàn Video" rows in Google Docs table with light-red shading (#FEE2E2)
+    payload.feedbacks.forEach((fb, idx) => {
+      if (fb && (fb.isWholeVideo || fb.timecode === 'Toàn Video')) {
+        const tblLoc = targetTabId ? { index: tableEl.startIndex, tabId: targetTabId } : { index: tableEl.startIndex };
+        allDocReqs.push({
+          updateTableCellStyle: {
+            tableRange: {
+              tableCellLocation: { tableStartLocation: tblLoc, rowIndex: idx + 1, columnIndex: 0 },
+              rowSpan: 1,
+              columnSpan: 5
+            },
+            tableCellStyle: {
+              backgroundColor: { color: { rgbColor: rgb(254, 226, 226) } }
+            },
+            fields: 'backgroundColor'
+          }
+        });
+      }
+    });
     progress(90, 'Đang điền dữ liệu & chèn ảnh vào Docs...');
-    if (ops.length > 0) {
-      await gApi('POST', `https://docs.googleapis.com/v1/documents/${docId}:batchUpdate`, { requests: ops.map(o => o.req) });
+    if (allDocReqs.length > 0) {
+      await gApi('POST', `https://docs.googleapis.com/v1/documents/${docId}:batchUpdate`, { requests: allDocReqs });
     }
 
     const canonical = `https://docs.google.com/document/d/${docId}/edit`;
@@ -1125,50 +1202,93 @@
     return { ok: true, mode: 'chrome_app', url };
   }
 
-  async function downloadDriveVideoBlobStream(fileId, sourceUrl) {
-    const token = await getValidAccessToken();
-    const meta = await gApi('GET', `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size&supportsAllDrives=true`);
+  function showPrivateDriveChoiceModal(origUrl, onChooseLogin) {
+    let overlay = document.getElementById('qfWebPrivateDriveModal');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'qfWebPrivateDriveModal';
+      overlay.className = 'modal-backdrop';
+      document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `
+      <div class="modal" style="width:480px;">
+        <div class="modal-header">
+          <h3>🔒 Link Google Drive đang đặt Riêng tư</h3>
+          <button id="qfClosePrivDrv" class="modal-close" type="button">×</button>
+        </div>
+        <div class="modal-body" style="gap:10px;">
+          <div class="account-hint">Link này chưa mở quyền <strong>"Bất kỳ ai có đường liên kết"</strong>. Bạn muốn xử lý thế nào?</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <button id="qfPrivLoginBtn" class="primary-btn" type="button" style="flex:1;">🔑 Đăng nhập Google để phát trong App</button>
+            <button id="qfPrivPopupBtn" class="secondary-btn" type="button" style="flex:1;">🌐 Mở cửa sổ Chrome</button>
+          </div>
+        </div>
+      </div>
+    `;
+    overlay.querySelector('#qfClosePrivDrv').onclick = () => overlay.classList.remove('open');
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('open'); };
+    overlay.querySelector('#qfPrivPopupBtn').onclick = () => {
+      overlay.classList.remove('open');
+      openCompactBrowserPopup(origUrl);
+    };
+    overlay.querySelector('#qfPrivLoginBtn').onclick = async () => {
+      const btn = overlay.querySelector('#qfPrivLoginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang đăng nhập...';
+      try {
+        await getValidAccessToken();
+        overlay.classList.remove('open');
+        await onChooseLogin();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '🔑 Đăng nhập Google để phát trong App';
+      }
+    };
+    overlay.classList.add('open');
+  }
+
+  async function resolveDriveVideoFast(fileId, sourceUrl, allowInteractiveLogin = false) {
+    let metaRes;
+    try {
+      const metaUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType,size&supportsAllDrives=true`;
+      if (allowInteractiveLogin) {
+        const tok = await getValidAccessToken();
+        const json = await gApi('GET', metaUrl);
+        metaRes = { json, authQuery: `access_token=${encodeURIComponent(tok)}` };
+      } else {
+        metaRes = await gDriveRead(metaUrl);
+      }
+    } catch (err) {
+      if (!allowInteractiveLogin && (err.status === 401 || err.status === 403 || err.status === 404)) {
+        showPrivateDriveChoiceModal(sourceUrl || `https://drive.google.com/file/d/${fileId}/view`, async () => {
+          const retry = await resolveDriveVideoFast(fileId, sourceUrl, true);
+          if (retry && retry.ok && retry.mode === 'video') {
+            videoCapturedListeners.forEach(cb => cb(retry));
+          } else if (retry && retry.notVideo) {
+            openCompactBrowserPopup(sourceUrl || `https://drive.google.com/file/d/${fileId}/view`);
+          }
+        });
+        return { ok: true, mode: 'pending_choice', url: sourceUrl };
+      }
+      throw err;
+    }
+
+    const meta = metaRes.json || {};
     const isVid = String(meta.mimeType || '').startsWith('video/') || VIDEO_EXT_RE.test(meta.name || '');
     if (!isVid) return { ok: false, notVideo: true };
 
+    // Stream instantly via HTTP 206 Range requests on googleapis.com (CORS * + untainted canvas!)
+    const directStreamUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true&acknowledgeAbuse=true&${metaRes.authQuery}`;
     const streamId = `wstream_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const totalBytes = Number(meta.size) || 0;
-    const stateObj = { downloadedBytes: 0, totalBytes, percent: 2, done: false, blobUrl: '' };
-    webStreams.set(streamId, stateObj);
-
-    const resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (!resp.ok) throw new Error(`Không tải được luồng video Google Drive (HTTP ${resp.status}).`);
-
-    const chunks = [];
-    if (resp.body && typeof resp.body.getReader === 'function') {
-      const reader = resp.body.getReader();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        stateObj.downloadedBytes += value.byteLength;
-        if (totalBytes > 0) stateObj.percent = Math.min(99, Math.round((stateObj.downloadedBytes / totalBytes) * 100));
-      }
-    } else {
-      const ab = await resp.arrayBuffer();
-      chunks.push(new Uint8Array(ab));
-      stateObj.downloadedBytes = ab.byteLength;
-    }
-
-    const blob = new Blob(chunks, { type: meta.mimeType || 'video/mp4' });
-    const blobUrl = URL.createObjectURL(blob);
-    stateObj.blobUrl = blobUrl;
-    stateObj.percent = 100;
-    stateObj.done = true;
+    webStreams.set(streamId, { downloadedBytes: totalBytes, totalBytes, percent: 100, done: true, blobUrl: '' });
 
     const parentDir = await getDefaultParentDirKey();
     return {
       ok: true,
       mode: 'video',
       streamId,
-      streamUrl: blobUrl,
+      streamUrl: directStreamUrl,
       filename: meta.name || `gdrive_${fileId}.mp4`,
       stem: getFileStem(meta.name || `gdrive_${fileId}.mp4`),
       parentDir,
@@ -1176,14 +1296,32 @@
     };
   }
 
-  async function openDriveFolderModal(folderId, origUrl) {
+  async function openDriveFolderModal(folderId, origUrl, allowInteractiveLogin = false) {
     recordWebHistoryLocal(origUrl, '📁 Thư mục Google Drive', true);
-    const token = await getValidAccessToken();
     const q = encodeURIComponent(`'${folderId.replace(/'/g, "\\'")}' in parents and trashed=false`);
-    const list = await gApi('GET', `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=150&orderBy=folder,name&fields=files(id,name,mimeType,size)&supportsAllDrives=true&includeItemsFromAllDrives=true`);
+    const listUrl = `https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=150&orderBy=folder,name&fields=files(id,name,mimeType,size)&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+    let list;
+    try {
+      if (allowInteractiveLogin) {
+        await getValidAccessToken();
+        list = await gApi('GET', listUrl);
+      } else {
+        list = (await gDriveRead(listUrl)).json;
+      }
+    } catch (err) {
+      if (!allowInteractiveLogin && (err.status === 401 || err.status === 403 || err.status === 404)) {
+        showPrivateDriveChoiceModal(origUrl, async () => {
+          await openDriveFolderModal(folderId, origUrl, true);
+        });
+        return { ok: true, mode: 'pending_choice', url: origUrl };
+      }
+      throw err;
+    }
+
     let folderName = 'Thư mục Google Drive';
     try {
-      const fm = await gApi('GET', `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=name&supportsAllDrives=true`);
+      const fmUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?fields=name&supportsAllDrives=true`;
+      const fm = allowInteractiveLogin ? await gApi('GET', fmUrl) : (await gDriveRead(fmUrl)).json;
       if (fm && fm.name) {
         folderName = fm.name;
         recordWebHistoryLocal(origUrl, `📁 ${folderName}`, false);
@@ -1207,14 +1345,14 @@
           <button id="qfCloseDrvModal" class="modal-close" type="button">×</button>
         </div>
         <div class="modal-body" style="gap:8px;">
-          <div class="account-hint">Bấm vào video bất kỳ để tải &amp; phát ngay trong trình Feedback, hoặc bấm vào file Sheet/Docs để mở cửa sổ thu gọn.</div>
+          <div class="account-hint">Bấm vào video bất kỳ để phát ngay trong trình Feedback (không cần đăng nhập với link công khai), hoặc bấm Sheet/Docs để mở cửa sổ thu gọn.</div>
           <div id="qfDrvItems" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
     `;
     const listBox = overlay.querySelector('#qfDrvItems');
     if (files.length === 0) {
-      listBox.innerHTML = `<div class="list-empty">Thư mục này chưa có file nào.</div>`;
+      listBox.innerHTML = `<div class="list-empty">Thư mục này chưa có file nào (hoặc đang giới hạn quyền riêng tư).</div>`;
     } else {
       files.forEach(f => {
         const mime = String(f.mimeType || '');
@@ -1230,18 +1368,18 @@
         btn.style.background = '#242424';
         btn.style.border = '1px solid #343434';
         const icon = isFolder ? '📁' : (isVid ? '🎬' : (isSheet ? '📊' : (isDoc ? '📄' : '📎')));
-        const actionHint = isFolder ? 'Mở thư mục con' : (isVid ? `Phát trong Feedback (${fmtMb(f.size)})` : 'Mở cửa sổ Chrome gọn');
+        const actionHint = isFolder ? 'Mở thư mục con' : (isVid ? `Phát ngay trong Feedback (${fmtMb(f.size)})` : 'Mở cửa sổ Chrome gọn');
         btn.innerHTML = `<div class="video-thumb" style="font-size:16px;">${icon}</div><div class="video-item-info"><div class="video-item-name">${xmlEsc(f.name)}</div><div class="video-item-sub" style="color:${isVid ? '#4ade80' : '#9ca3af'};">${xmlEsc(actionHint)}</div></div>`;
         btn.addEventListener('click', async () => {
           if (isFolder) {
-            await openDriveFolderModal(f.id, `https://drive.google.com/drive/folders/${f.id}`);
+            await openDriveFolderModal(f.id, `https://drive.google.com/drive/folders/${f.id}`, allowInteractiveLogin);
           } else if (isVid) {
             const sub = btn.querySelector('.video-item-sub');
-            if (sub) sub.textContent = 'Đang tải video vào trình phát... (vui lòng đợi vài giây)';
+            if (sub) sub.textContent = 'Đang kết nối luồng video...';
             btn.disabled = true;
             try {
-              const res = await downloadDriveVideoBlobStream(f.id, `https://drive.google.com/file/d/${f.id}/view`);
-              if (res && res.ok) {
+              const res = await resolveDriveVideoFast(f.id, `https://drive.google.com/file/d/${f.id}/view`, allowInteractiveLogin);
+              if (res && res.ok && res.mode === 'video') {
                 overlay.classList.remove('open');
                 videoCapturedListeners.forEach(cb => cb(res));
               }
@@ -1262,7 +1400,116 @@
     overlay.querySelector('#qfCloseDrvModal').addEventListener('click', () => overlay.classList.remove('open'));
     overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('open'); };
     overlay.classList.add('open');
-    return { ok: true, mode: 'browser', url: origUrl };
+    return { ok: true, mode: 'folder_modal', url: origUrl };
+  }
+
+  function extractYouTubeVideoId(urlObj, raw) {
+    const h = urlObj.hostname.toLowerCase();
+    if (h === 'youtu.be' || h.endsWith('.youtu.be')) {
+      const id = urlObj.pathname.split('/').filter(Boolean)[0];
+      return id && /^[a-zA-Z0-9_-]{8,15}$/.test(id) ? id : null;
+    }
+    if (h.includes('youtube.com') || h.includes('youtube-nocookie.com')) {
+      const v = urlObj.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{8,15}$/.test(v)) return v;
+      const m = urlObj.pathname.match(/\/(?:shorts|embed|live|v)\/([a-zA-Z0-9_-]{8,15})/);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  async function resolveTikTokVideoWeb(rawUrl) {
+    const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(rawUrl)}&hd=1`;
+    const r = await fetch(apiUrl);
+    if (!r.ok) throw new Error(`TikTok API HTTP ${r.status}`);
+    const j = await r.json();
+    if (!j || j.code !== 0 || !j.data || !(j.data.play || j.data.hdplay)) {
+      throw new Error((j && j.msg) || 'Không trích xuất được luồng video TikTok.');
+    }
+    const d = j.data;
+    // Prefer standard .play first when .hdplay lacks CORS or is huge, fallback seamlessly: both tikwm CDN URLs have ACAO: *
+    const mp4Url = d.play || d.hdplay;
+    const author = (d.author && (d.author.unique_id || d.author.nickname)) ? `@${d.author.unique_id || d.author.nickname}` : 'TikTok';
+    const cleanTitle = String(d.title || '').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 68);
+    const fname = `${author}${cleanTitle ? ' - ' + cleanTitle : ' - ' + (d.id || 'video')}.mp4`;
+    const parentDir = await getDefaultParentDirKey();
+    recordWebHistoryLocal(rawUrl, `🎵 ${fname}`, true);
+    return {
+      ok: true,
+      mode: 'video',
+      streamId: '',
+      streamUrl: mp4Url,
+      filename: fname,
+      stem: getFileStem(fname),
+      parentDir,
+      sourceUrl: rawUrl
+    };
+  }
+
+  async function resolveYouTubeVideoWeb(ytId, rawUrl) {
+    let isPortrait = /\/shorts\//i.test(rawUrl);
+    let title = `YouTube_${ytId}`;
+    try {
+      const oe = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${ytId}`)}&format=json`).then(r => r.ok ? r.json() : null);
+      if (oe && oe.title) title = String(oe.title).replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 80);
+      if (oe && Number(oe.height) > Number(oe.width)) isPortrait = true;
+    } catch (_) {}
+    const fname = `[YouTube${isPortrait ? ' Shorts' : ''}] ${title}`;
+    const parentDir = await getDefaultParentDirKey();
+    recordWebHistoryLocal(rawUrl, `▶️ ${fname}`, true);
+    const embedStreamUrl = `qf-embed://youtube/${encodeURIComponent(ytId)}?portrait=${isPortrait ? '1' : '0'}&title=${encodeURIComponent(fname)}&raw=${encodeURIComponent(rawUrl)}`;
+    return {
+      ok: true,
+      mode: 'video',
+      streamId: '',
+      streamUrl: embedStreamUrl,
+      filename: fname,
+      stem: getFileStem(fname),
+      parentDir,
+      sourceUrl: rawUrl
+    };
+  }
+
+  async function resolveFacebookVideoWeb(urlObj, rawUrl) {
+    const isReel = /\/reel\/|\/share\/r\//i.test(urlObj.pathname);
+    const idMatch = urlObj.pathname.match(/\/(?:reel|videos)\/(\d+)/) || [null, urlObj.searchParams.get('v') || Date.now()];
+    const shortId = String(idMatch[1] || '').slice(0, 18);
+    const fname = `[Facebook${isReel ? ' Reels' : ''}] Video_${shortId}`;
+    const parentDir = await getDefaultParentDirKey();
+    recordWebHistoryLocal(rawUrl, `📘 ${fname}`, true);
+    const embedStreamUrl = `qf-embed://facebook/?href=${encodeURIComponent(rawUrl)}&portrait=${isReel ? '1' : '0'}&title=${encodeURIComponent(fname)}`;
+    return {
+      ok: true,
+      mode: 'video',
+      streamId: '',
+      streamUrl: embedStreamUrl,
+      filename: fname,
+      stem: getFileStem(fname),
+      parentDir,
+      sourceUrl: rawUrl
+    };
+  }
+
+  async function resolveVimeoVideoWeb(vimeoId, rawUrl) {
+    let title = `Vimeo_${vimeoId}`;
+    try {
+      const oe = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(rawUrl)}`).then(r => r.ok ? r.json() : null);
+      if (oe && oe.title) title = String(oe.title).replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 80);
+    } catch (_) {}
+    const fname = `[Vimeo] ${title}`;
+    const parentDir = await getDefaultParentDirKey();
+    recordWebHistoryLocal(rawUrl, `🎬 ${fname}`, true);
+    const embedStreamUrl = `qf-embed://vimeo/${encodeURIComponent(vimeoId)}?title=${encodeURIComponent(fname)}&raw=${encodeURIComponent(rawUrl)}`;
+    return {
+      ok: true,
+      mode: 'video',
+      streamId: '',
+      streamUrl: embedStreamUrl,
+      filename: fname,
+      stem: getFileStem(fname),
+      parentDir,
+      sourceUrl: rawUrl
+    };
   }
 
   /* =========================================================================
@@ -1320,43 +1567,71 @@
         if (!/^https?:\/\//i.test(trimmed)) trimmed = 'https://' + trimmed;
         let u;
         try { u = new URL(trimmed); } catch (_) { return { ok: false, error: 'URL không hợp lệ.' }; }
+        const host = u.hostname.toLowerCase();
 
-        // 1. Synology NAS share URL warning on pure GitHub Pages
+        // 1. Synology NAS URL (:5001 / :5000 / /d/f/ / /d/s/) -> cross-origin browser security boundary on GitHub Pages
         if (u.port === '5001' || u.port === '5000' || /\/d\/[fs]\//i.test(u.pathname)) {
           openCompactBrowserPopup(trimmed);
           return {
             ok: true,
-            mode: 'chrome_app',
+            mode: 'nas_popup',
             url: trimmed
           };
         }
 
         // 2. Google Sheets / Docs / Slides / Forms -> open compact Chrome popup (already logged into Drive!)
-        if (u.hostname.includes('docs.google.com') && /\/(spreadsheets|document|presentation|forms)\//i.test(u.pathname)) {
+        if (host.includes('docs.google.com') && /\/(spreadsheets|document|presentation|forms)\//i.test(u.pathname)) {
           return openCompactBrowserPopup(trimmed);
         }
 
-        // 3. Google Drive Folder -> open interactive Drive Folder Modal (or popup if no Web OAuth Client ID yet)
+        // 3. Google Drive Folder -> open interactive Drive Folder Modal WITHOUT forcing Google Login!
         const folderId = extractDriveFolderId(trimmed);
-        if (folderId) {
-          if (!getWebClientId() && !getGoogleStatus().loggedIn) {
-            return openCompactBrowserPopup(trimmed);
-          }
-          return openDriveFolderModal(folderId, trimmed);
+        if (folderId && host.includes('drive.google.com')) {
+          return openDriveFolderModal(folderId, trimmed, false);
         }
 
-        // 4. Google Drive File (/file/d/<ID>)
-        const gdFileId = extractId(trimmed, /\/file\/d\/([a-zA-Z0-9_-]{15,})/);
-        if (gdFileId && u.hostname.includes('drive.google.com')) {
-          if (!getWebClientId() && !getGoogleStatus().loggedIn) {
-            return openCompactBrowserPopup(trimmed);
-          }
-          const res = await downloadDriveVideoBlobStream(gdFileId, trimmed);
+        // 4. Google Drive File (/file/d/<ID> or open?id=<ID>) -> stream directly WITHOUT forcing Google Login!
+        const gdFileId = host.includes('drive.google.com')
+          ? (extractId(trimmed, /\/file\/d\/([a-zA-Z0-9_-]{15,})/) || u.searchParams.get('id'))
+          : null;
+        if (gdFileId) {
+          const res = await resolveDriveVideoFast(gdFileId, trimmed, false);
           if (res && res.notVideo) return openCompactBrowserPopup(trimmed);
           return res;
         }
 
-        // 5. Direct HTTPS .mp4 / .webm / .mov link
+        // 5. TikTok (tiktok.com, vt.tiktok.com, vm.tiktok.com) -> extract direct CORS MP4 stream!
+        if (host.includes('tiktok.com')) {
+          try {
+            return await resolveTikTokVideoWeb(trimmed);
+          } catch (err) {
+            openCompactBrowserPopup(trimmed);
+            return { ok: true, mode: 'chrome_app', url: trimmed };
+          }
+        }
+
+        // 6. YouTube & YouTube Shorts (youtube.com, youtu.be) -> synchronized in-stage player!
+        const ytId = extractYouTubeVideoId(u, trimmed);
+        if (ytId) {
+          return resolveYouTubeVideoWeb(ytId, trimmed);
+        }
+
+        // 7. Facebook Reels & Facebook Video (facebook.com/reel, /watch, /videos, /share/r, /share/v, fb.watch)
+        if (
+          host.includes('fb.watch') ||
+          ((host.includes('facebook.com') || host.includes('fb.com')) &&
+            (/\/(reel|reels|watch|videos)\b/i.test(u.pathname) || /\/share\/[rv]\//i.test(u.pathname) || u.searchParams.has('v')))
+        ) {
+          return resolveFacebookVideoWeb(u, trimmed);
+        }
+
+        // 8. Vimeo (vimeo.com/<ID>)
+        const vmMatch = host.includes('vimeo.com') ? u.pathname.match(/\/(?:video\/)?(\d{6,12})/) : null;
+        if (vmMatch) {
+          return resolveVimeoVideoWeb(vmMatch[1], trimmed);
+        }
+
+        // 9. Direct HTTPS .mp4 / .webm / .mov / .m4v link
         if (VIDEO_EXT_RE.test(u.pathname)) {
           const fname = decodeURIComponent(u.pathname.split('/').pop() || 'video_online.mp4');
           const parentDir = await getDefaultParentDirKey();
@@ -1372,7 +1647,7 @@
           };
         }
 
-        // 6. Any other webpage -> open compact Chrome popup & record in Duyệt web
+        // 10. Any other webpage -> open compact Chrome popup & record in Duyệt web
         return openCompactBrowserPopup(trimmed);
       },
 
