@@ -13,8 +13,8 @@
   const LS_GOOGLE_TOK = 'qf_google_web_tok_v1';
   const VIDEO_EXT_RE = /\.(mp4|mov|m4v|webm|mkv)$/i;
 
-  // Optional built-in Web OAuth Client ID (users can also paste their own Web Client ID in Settings / Login modal)
-  const BUILT_IN_WEB_CLIENT_ID = '';
+  // Built-in QuickForm Suite Web OAuth Client ID authorized for https://nguyentandaizzz-alt.github.io
+  const BUILT_IN_WEB_CLIENT_ID = '364605867665-ja6sai4gj242em377ai9jfnt7hdclo8t.apps.googleusercontent.com';
 
   const GOOGLE_SCOPES = [
     'openid',
